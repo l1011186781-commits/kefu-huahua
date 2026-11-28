@@ -3593,9 +3593,14 @@ namespace HuahuaHelper
         private const int HTCAPTION = 2;
         private const int WM_NCHITTEST = 0x0084;
         private const int WM_NCCALCSIZE = 0x0083;
+        private const int WM_NCPAINT = 0x0085;
+        private const int WM_NCACTIVATE = 0x0086;
 
         [DllImport("user32.dll")]
         private static extern bool IsZoomed(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsIconic(IntPtr hWnd);
 
         [StructLayout(LayoutKind.Sequential)]
         private struct RECT
@@ -3694,6 +3699,23 @@ namespace HuahuaHelper
 
         protected override void WndProc(ref Message m)
         {
+            if (m.Msg == WM_NCACTIVATE)
+            {
+                // 失焦/激活时不交由 DefWindowProc 重绘经典非客户区标题栏与三键，防止遮挡自绘顶栏按钮
+                if (!IsIconic(this.Handle))
+                {
+                    m.Result = (IntPtr)1;
+                    return;
+                }
+            }
+
+            if (m.Msg == WM_NCPAINT)
+            {
+                // 阻止传统非客户区边框绘制，交由 DWM 圆角与自绘顶栏接管
+                m.Result = IntPtr.Zero;
+                return;
+            }
+
             if (m.Msg == WM_NCCALCSIZE && m.WParam != IntPtr.Zero)
             {
                 // 去除 WS_THICKFRAME 带来的系统默认边框与白条；最大化时精准贴合工作区不遮挡任务栏
