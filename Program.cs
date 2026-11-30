@@ -1534,14 +1534,25 @@ namespace HuahuaHelper
         private Font _btnFont;
         private Font _btnBoldFont;
 
+        // 拖拽自定义排序状态
+        public bool AllowReorder { get; set; }
+        private int _dragReorderIndex = -1;
+        private Point _dragReorderStartPt = Point.Empty;
+        private bool _isReordering = false;
+        private int _dragInsertGapIndex = -1;
+        private int _dragCurY = 0;
+        private System.Windows.Forms.Timer _dragAutoScrollTimer;
+
         public event Action<PhraseItem, bool> OnActionTriggered;
         public event Action<PhraseItem> OnEditRequested;
         public event Action<PhraseItem> OnDeleteRequested;
         public event Action<PhraseItem> OnCopyRequested;
+        public event Action<PhraseItem, int> OnReorderRequested;
 
         public MiniPhraseListView()
         {
             Items = new List<PhraseItem>();
+            AllowReorder = true;
             ItemHeight = 40;
             CustomFontSize = 9.5F;
             ThemeType = "white";
@@ -1594,6 +1605,7 @@ namespace HuahuaHelper
             this.MouseMove += MiniPhraseListView_MouseMove;
             this.MouseLeave += (s, e) =>
             {
+                if (_isReordering) return;
                 _hoverIndex = -1;
                 _hoverBtnType = 0;
                 _pressedBtnType = 0;
@@ -1604,11 +1616,76 @@ namespace HuahuaHelper
             this.MouseUp += (s, e) =>
             {
                 _isDraggingScroll = false;
-                if (_pressedBtnType != 0) { _pressedBtnType = 0; this.Invalidate(); }
+                if (_pressedBtnType != 0) { _pressedBtnType = 0; }
+                if (_isReordering)
+                {
+                    FinishDragReorder();
+                }
+                else
+                {
+                    _dragReorderIndex = -1;
+                    this.Invalidate();
+                }
             };
             this.DoubleClick += MiniPhraseListView_DoubleClick;
             this.GotFocus += (s, e) => this.Invalidate();
-            this.LostFocus += (s, e) => this.Invalidate();
+            this.LostFocus += (s, e) => { CancelDragReorder(); this.Invalidate(); };
+
+            _dragAutoScrollTimer = new System.Windows.Forms.Timer { Interval = 30 };
+            _dragAutoScrollTimer.Tick += (s, e) =>
+            {
+                if (!_isReordering || !NeedsScrollBar()) return;
+                int delta = 0;
+                if (_dragCurY < 24) delta = -Math.Max(4, (24 - _dragCurY) / 2);
+                else if (_dragCurY > this.ClientSize.Height - 24) delta = Math.Max(4, (_dragCurY - (this.ClientSize.Height - 24)) / 2);
+                if (delta != 0)
+                {
+                    int prev = _scrollOffset;
+                    _scrollOffset += delta;
+                    ClampScroll();
+                    if (_scrollOffset != prev)
+                    {
+                        ShowScrollBarBriefly();
+                        UpdateDragInsertGap(_dragCurY);
+                        this.Invalidate();
+                    }
+                }
+            };
+        }
+
+        private void UpdateDragInsertGap(int mouseY)
+        {
+            if (Items == null || Items.Count == 0) { _dragInsertGapIndex = -1; return; }
+            int gap = (int)Math.Round((double)(mouseY + _scrollOffset) / ItemHeight);
+            if (gap < 0) gap = 0;
+            if (gap > Items.Count) gap = Items.Count;
+            _dragInsertGapIndex = gap;
+        }
+
+        private void FinishDragReorder()
+        {
+            int fromIdx = _dragReorderIndex;
+            int gap = _dragInsertGapIndex;
+            CancelDragReorder();
+            if (fromIdx >= 0 && fromIdx < Items.Count && gap >= 0)
+            {
+                int targetIdx = (gap > fromIdx) ? gap - 1 : gap;
+                if (targetIdx != fromIdx && OnReorderRequested != null)
+                {
+                    OnReorderRequested(Items[fromIdx], targetIdx);
+                    return;
+                }
+            }
+            this.Invalidate();
+        }
+
+        private void CancelDragReorder()
+        {
+            _dragReorderIndex = -1;
+            _isReordering = false;
+            _dragInsertGapIndex = -1;
+            if (_dragAutoScrollTimer != null && _dragAutoScrollTimer.Enabled) _dragAutoScrollTimer.Stop();
+            if (this.Cursor != Cursors.Default) this.Cursor = Cursors.Default;
         }
 
         private void ShowScrollBarBriefly()
@@ -1707,6 +1784,7 @@ namespace HuahuaHelper
 
         public void UpdateData(List<PhraseItem> list)
         {
+            CancelDragReorder();
             Items = list ?? new List<PhraseItem>();
             _selectedIndex = -1;
             _hoverIndex = -1;
@@ -1714,6 +1792,22 @@ namespace HuahuaHelper
             _pressedBtnType = 0;
             ClampScroll();
             this.Invalidate();
+        }
+
+        public void SelectItemById(string id)
+        {
+            if (string.IsNullOrEmpty(id) || Items == null) return;
+            for (int i = 0; i < Items.Count; i++)
+            {
+                if (Items[i].Id == id)
+                {
+                    _selectedIndex = i;
+                    _hoverIndex = i;
+                    EnsureSelectedVisible();
+                    this.Invalidate();
+                    return;
+                }
+            }
         }
 
         public PhraseItem GetSelectedOrFirstItem()
@@ -1745,6 +1839,21 @@ namespace HuahuaHelper
         {
             base.OnKeyDown(e);
             if (Items == null || Items.Count == 0) return;
+
+            if (e.Alt && e.KeyCode == Keys.Up && AllowReorder && _selectedIndex > 0 && _selectedIndex < Items.Count)
+            {
+                if (OnReorderRequested != null) OnReorderRequested(Items[_selectedIndex], _selectedIndex - 1);
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                return;
+            }
+            if (e.Alt && e.KeyCode == Keys.Down && AllowReorder && _selectedIndex >= 0 && _selectedIndex < Items.Count - 1)
+            {
+                if (OnReorderRequested != null) OnReorderRequested(Items[_selectedIndex], _selectedIndex + 1);
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                return;
+            }
 
             if (e.KeyCode == Keys.Down)
             {
@@ -1859,6 +1968,27 @@ namespace HuahuaHelper
 
         private void MiniPhraseListView_MouseMove(object sender, MouseEventArgs e)
         {
+            if (_dragReorderIndex >= 0 && (e.Button & MouseButtons.Left) == MouseButtons.Left)
+            {
+                _dragCurY = e.Y;
+                if (!_isReordering)
+                {
+                    if (Math.Abs(e.Y - _dragReorderStartPt.Y) > 6 || Math.Abs(e.X - _dragReorderStartPt.X) > 6)
+                    {
+                        _isReordering = true;
+                        this.Cursor = Cursors.SizeNS;
+                        if (_dragAutoScrollTimer != null && !_dragAutoScrollTimer.Enabled) _dragAutoScrollTimer.Start();
+                    }
+                    else
+                    {
+                        return;
+                    }
+                }
+                UpdateDragInsertGap(e.Y);
+                this.Invalidate();
+                return;
+            }
+
             if (_isDraggingScroll)
             {
                 int viewH = this.ClientSize.Height;
@@ -1964,6 +2094,17 @@ namespace HuahuaHelper
                 ModernMenuHelper.AddItem(cms, "填入输入框", "Shift+Enter", () => { if (OnActionTriggered != null) OnActionTriggered(item, false); }, false);
                 ModernMenuHelper.AddItem(cms, "复制正文内容", "Ctrl+C", () => { if (OnCopyRequested != null) OnCopyRequested(item); }, false);
                 ModernMenuHelper.AddSeparator(cms);
+                bool canMoveUp = AllowReorder && clickIdx > 0;
+                bool canMoveDown = AllowReorder && clickIdx < Items.Count - 1;
+                ToolStripMenuItem miUp = ModernMenuHelper.AddItem(cms, "上移一位", "Alt+↑", () => { if (OnReorderRequested != null) OnReorderRequested(item, clickIdx - 1); }, false);
+                miUp.Enabled = canMoveUp;
+                ToolStripMenuItem miDown = ModernMenuHelper.AddItem(cms, "下移一位", "Alt+↓", () => { if (OnReorderRequested != null) OnReorderRequested(item, clickIdx + 1); }, false);
+                miDown.Enabled = canMoveDown;
+                ToolStripMenuItem miTop = ModernMenuHelper.AddItem(cms, "置顶此条目", "", () => { if (OnReorderRequested != null) OnReorderRequested(item, 0); }, false);
+                miTop.Enabled = canMoveUp;
+                ToolStripMenuItem miBot = ModernMenuHelper.AddItem(cms, "置底此条目", "", () => { if (OnReorderRequested != null) OnReorderRequested(item, Items.Count - 1); }, false);
+                miBot.Enabled = canMoveDown;
+                ModernMenuHelper.AddSeparator(cms);
                 ModernMenuHelper.AddItem(cms, "编辑条目...", "Ctrl+E", () => { if (OnEditRequested != null) OnEditRequested(item); }, false);
                 ModernMenuHelper.AddItem(cms, "删除条目", "Del", () => { if (OnDeleteRequested != null) OnDeleteRequested(item); }, true);
                 this.Invalidate();
@@ -1986,12 +2127,19 @@ namespace HuahuaHelper
                 {
                     if (OnEditRequested != null) OnEditRequested(item);
                 }
+                else if (AllowReorder && Items.Count > 1 && e.X > 7 && e.X < this.ClientSize.Width - 14)
+                {
+                    _dragReorderIndex = clickIdx;
+                    _dragReorderStartPt = e.Location;
+                    _dragCurY = e.Y;
+                }
                 this.Invalidate();
             }
         }
 
         private void MiniPhraseListView_DoubleClick(object sender, EventArgs e)
         {
+            CancelDragReorder();
             if (Items.Count == 0) return;
             Point pt = this.PointToClient(Cursor.Position);
             int clickIdx = (pt.Y + _scrollOffset) / ItemHeight;
@@ -2028,6 +2176,7 @@ namespace HuahuaHelper
         {
             if (disposing)
             {
+                if (_dragAutoScrollTimer != null) { _dragAutoScrollTimer.Stop(); _dragAutoScrollTimer.Dispose(); _dragAutoScrollTimer = null; }
                 if (_scrollFadeTimer != null) { _scrollFadeTimer.Stop(); _scrollFadeTimer.Dispose(); _scrollFadeTimer = null; }
                 if (_cachedBgBitmap != null) { _cachedBgBitmap.Dispose(); _cachedBgBitmap = null; }
                 if (_titleFont != null) { _titleFont.Dispose(); _titleFont = null; }
@@ -2227,7 +2376,52 @@ namespace HuahuaHelper
                     bool pressSend = (isHover && _pressedBtnType == 3);
                     GlassRenderer.DrawModernButtonSurface(g, rSend, ButtonVariant.Primary, WarmTheme.Orange, isDark, hoverSend ? 1f : 0f, pressSend, false, true, 6);
                     TextRenderer.DrawText(g, "发", btnBoldFont, rSend, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+
+                    // 若为正在拖拽的源行，覆盖半透明遮罩形成柔和占位感
+                    if (_isReordering && i == _dragReorderIndex)
+                    {
+                        Color dimCol = isDark ? Color.FromArgb(145, WarmTheme.DarkPaperBg) : Color.FromArgb(155, WarmTheme.LightPaperBg);
+                        using (GraphicsPath dimPath = GlassRenderer.CreateRoundedPath(rowRect, 8))
+                        using (Brush dimBrush = new SolidBrush(dimCol))
+                        {
+                            g.FillPath(dimBrush, dimPath);
+                        }
+                    }
                 }
+            }
+
+            // 拖拽排序插入指示线 + 半透明悬浮跟随条
+            if (_isReordering && _dragInsertGapIndex >= 0 && _dragReorderIndex >= 0 && _dragReorderIndex < Items.Count)
+            {
+                int gapY = (_dragInsertGapIndex * ItemHeight) - offset;
+                if (gapY < 2) gapY = 2;
+                if (gapY > this.ClientSize.Height - 2) gapY = this.ClientSize.Height - 2;
+
+                Color accent = WarmTheme.Orange;
+                using (Brush dotBrush = new SolidBrush(accent))
+                {
+                    g.FillEllipse(dotBrush, 8, gapY - 3, 6, 6);
+                }
+                using (Pen lineAccent = new Pen(accent, 2f))
+                {
+                    g.DrawLine(lineAccent, 14, gapY, usableW - 6, gapY);
+                }
+
+                // 跟随光标绘制轻盈悬浮预览条
+                int ghostY = Math.Max(4, Math.Min(this.ClientSize.Height - ItemHeight + 4, _dragCurY - ItemHeight / 2));
+                Rectangle ghostRect = new Rectangle(12, ghostY, Math.Max(60, usableW - 24), ItemHeight - 6);
+                Color ghostBg = isDark ? Color.FromArgb(228, WarmTheme.DarkElevatedBg) : Color.FromArgb(238, WarmTheme.LightCardBg);
+                Color ghostBorder = WarmTheme.ApplyAlpha(accent, 0.72f);
+                using (GraphicsPath gp = GlassRenderer.CreateRoundedPath(ghostRect, 8))
+                using (Brush gb = new SolidBrush(ghostBg))
+                using (Pen gpen = new Pen(ghostBorder, 1.2f))
+                {
+                    g.FillPath(gb, gp);
+                    g.DrawPath(gpen, gp);
+                }
+                Rectangle ghostTxtRect = new Rectangle(ghostRect.X + 12, ghostRect.Y, Math.Max(20, ghostRect.Width - 24), ghostRect.Height);
+                TextRenderer.DrawText(g, "↕ " + Items[_dragReorderIndex].Title, titleFont, ghostTxtRect, textPrimary,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
             }
 
             // macOS 风格极细 (6px) 圆角半透明悬浮滚动条，仅悬停或滚动时淡入显现
@@ -2950,12 +3144,13 @@ namespace HuahuaHelper
             return cms;
         }
 
-        public static void AddItem(ContextMenuStrip cms, string text, string shortcutHint, Action onClick, bool isDestructive)
+        public static ModernMenuItem AddItem(ContextMenuStrip cms, string text, string shortcutHint, Action onClick, bool isDestructive)
         {
             ModernMenuItem item = new ModernMenuItem(text, shortcutHint, (s, e) => { if (onClick != null) onClick(); }, isDestructive);
             item.AutoSize = false;
             item.Size = new Size(176, 28);
             cms.Items.Add(item);
+            return item;
         }
 
         public static void AddSeparator(ContextMenuStrip cms)
@@ -4738,6 +4933,7 @@ namespace HuahuaHelper
                     RefreshList();
                 }
             };
+            _phraseList.OnReorderRequested += (item, targetVisibleIndex) => ReorderPhraseItem(item, targetVisibleIndex);
 
             // 6. 底部精致状态栏
             _statusBar = new ResizePassPanel
@@ -5886,7 +6082,40 @@ namespace HuahuaHelper
 
             _modeBar.ItemCount = filtered.Count;
             _modeBar.Invalidate();
+            _phraseList.AllowReorder = !hasKeyword;
             _phraseList.UpdateData(filtered);
+        }
+
+        private void ReorderPhraseItem(PhraseItem item, int targetVisibleIndex)
+        {
+            if (item == null || _phraseList.Items == null || _phraseList.Items.Count < 2) return;
+            List<PhraseItem> vis = _phraseList.Items;
+            int oldVisIdx = vis.IndexOf(item);
+            if (oldVisIdx < 0) return;
+
+            int clampedTarget = Math.Max(0, Math.Min(vis.Count - 1, targetVisibleIndex));
+            if (clampedTarget == oldVisIdx) return;
+
+            PhraseItem anchorItem = vis[clampedTarget];
+            if (anchorItem == null || anchorItem == item) return;
+
+            int masterFrom = _data.Phrases.IndexOf(item);
+            if (masterFrom < 0) return;
+            _data.Phrases.RemoveAt(masterFrom);
+
+            int anchorMasterIdx = _data.Phrases.IndexOf(anchorItem);
+            if (anchorMasterIdx < 0)
+            {
+                _data.Phrases.Insert(Math.Min(masterFrom, _data.Phrases.Count), item);
+                return;
+            }
+
+            int insertIdx = (clampedTarget > oldVisIdx) ? (anchorMasterIdx + 1) : anchorMasterIdx;
+            _data.Phrases.Insert(Math.Max(0, Math.Min(_data.Phrases.Count, insertIdx)), item);
+
+            SaveData();
+            RefreshList();
+            _phraseList.SelectItemById(item.Id);
         }
 
         private void SendToTarget(PhraseItem item, bool sendEnter)
