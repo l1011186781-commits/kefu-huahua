@@ -1,18 +1,23 @@
 # 客服花花 (Huahua Helper) 🌸
 
-> **专为电商客服打造的轻量级极速快捷回复小助手 · v1.4「破茧而出」**  
+> **专为电商客服打造的轻量级极速快捷回复小助手 · v1.5「全芯而放」**  
 > 一键将**文本话术、图片与视频文件**秒级穿透发送至**千牛客户端**聊天窗口，兼顾 macOS 桌面精致度与 iOS 顺滑交互！
 
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D7?logo=windows)](https://github.com/l1011186781-commits/kefu-huahua)
 [![Framework](https://img.shields.io/badge/.NET%20Framework-4.0%2B-512BD4?logo=.net)](https://github.com/l1011186781-commits/kefu-huahua)
-[![Release](https://img.shields.io/badge/Release-v1.4%20%E7%A0%B4%E8%8C%A7%E8%80%8C%E5%87%BA-ff5000)](https://github.com/l1011186781-commits/kefu-huahua/releases)
+[![Release](https://img.shields.io/badge/Release-v1.5%20%E5%85%A8%E8%8A%AF%E8%80%8C%E6%94%BE-ff5000)](https://github.com/l1011186781-commits/kefu-huahua/releases)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
 ## 🌟 核心特性
 
-- ✨ **破茧而出 · macOS × iOS 桌面级重塑 (v1.4 重磅升级)**：
+- 💎 **全芯而放 · 桌面工作台精雕与底层稳定性跃升 (v1.5 重磅升级)**：
+  - **1020×700 一体化工作台布局**：全新 `52px` 磨砂顶栏集成实时窗口连接状态胶囊（`LiveStatusPill`，自动显示当前已连接聊天窗与重排防遮挡）、`144px` 高余量「文本 | 视频」分段切换器、`Ctrl+F` 胶囊搜索栏与 `210px` 左侧分类导航；主信息流配备 `14px` 圆角卡片、6 点拖拽手柄、`28×28` 图文/视频缩略图芯片与底部快捷键提示条。
+  - **三套配色与六档字号体系**：默认经典 **「暖橙纸感」**（`#FF5000` + `#FAF7F2`），并支持切换 **「樱粉花语」** 与全新高对比双色 **「红蓝精雕」**（钴蓝导航 `#2563EB` + 珊瑚绯红主发送 `#E11D48` + 冷雾白 `#F5F7FB`）；字号扩充至 **6 档（5号 / 7号 / 9号 / 11号 / 13号 / 15号）**，兼顾长文大字号与紧凑高密度展示。
+  - **窗口稳定性与响应全面修复**：底层重构 `SetBoundsCore`、`SizeFromClientSize` 与 `WM_WINDOWPOSCHANGING`/`WM_NCACTIVATE`/`WM_NCCALCSIZE` 消息处理，彻底根除隐藏/扩大恢复时窗口尺寸渐变膨胀、二次唤醒黑白/壁纸闪屏以及按钮偶发消失问题，并优化从窄屏展开宽屏时的顶栏排布零重叠。
+
+- ✨ **破茧而出 · macOS × iOS 桌面级重塑 (v1.4 升级)**：
   - **无边框一体化顶栏 & Windows 原生尊重**：融合 DWM 原生圆角/沉浸深色边框与八向边缘缩放，右上角规整保留 Windows 最小化/最大化/关闭三键；支持窄屏单栏与宽屏（`>= 460px` 或 `Ctrl+B`）左导航侧边栏自适应切换，窄屏分类支持就近弹出 Popover 浮层。
   - **桌面四级现代按钮与精致控件**：重构 `Primary / Secondary / Ghost / Destructive` 四级按钮（含 `120ms` 悬停渐变、顶部 `1px` 内高光、按压微下沉、键盘 Tab 外发光焦点环、`0.4` 禁用降级与定宽旋转加载态），并全面替换为滑块分段控制器、iOS 胶囊开关与无边框聚焦输入框。
   - **极细悬浮滚动条与效率快捷键**：列表右侧升级为滚动/靠近渐显的极细圆角悬浮滚动条；支持 `Ctrl+F` 搜索、`Ctrl+N` 新建、`Ctrl+,` 设置、`Ctrl+T` 置顶、`Ctrl+B` 侧栏、`Ctrl+1`/`2` 模式切换、`F2` 重命名分类及原生感快捷键对齐右键菜单。

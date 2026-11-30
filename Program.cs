@@ -20,8 +20,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("HuahuaHelper")]
 [assembly: AssemblyProduct("客服花花")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 HuahuaHelper")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 namespace HuahuaHelper
 {
@@ -57,7 +57,7 @@ namespace HuahuaHelper
 
     public class AppSettings
     {
-        public int FontSizeLevel { get; set; } // 0:标准(9pt), 1:中号(11pt), 2:大号(13pt), 3:特大(15pt)
+        public int FontSizeLevel { get; set; } // -2:5号, -1:7号, 0:9号(标准), 1:11号, 2:13号, 3:15号
         public string ThemeType { get; set; }   // "white", "black", "custom"
         public string ColorScheme { get; set; } // "orange": 暖橙纸感, "pink": 樱粉花语
         public string CustomBgPath { get; set; }
@@ -67,6 +67,7 @@ namespace HuahuaHelper
         public int WindowX { get; set; }
         public int WindowY { get; set; }
         public bool HasWindowPos { get; set; }
+        public int UiLayoutVersion { get; set; }
 
         public AppSettings()
         {
@@ -75,11 +76,12 @@ namespace HuahuaHelper
             ColorScheme = "orange";
             CustomBgPath = "";
             CopyMediaToLocal = false;
-            WindowWidth = 320;
-            WindowHeight = 680;
+            WindowWidth = 1020;
+            WindowHeight = 700;
             WindowX = -1;
             WindowY = -1;
             HasWindowPos = false;
+            UiLayoutVersion = 0;
         }
     }
 
@@ -105,9 +107,13 @@ namespace HuahuaHelper
     public class ThemePalette
     {
         public bool IsPink;
+        public bool IsRedBlue;
         public Color Primary;
         public Color PrimaryHover;
         public Color PrimaryPressed;
+        public Color NavAccent;
+        public Color NavAccentSoft;
+        public Color CtaAccent;
         public Color DangerRed;
         public Color SwitchOnGreen;
         public Color FocusRing;
@@ -226,17 +232,64 @@ namespace HuahuaHelper
             return Color.FromArgb(a, c.R, c.G, c.B);
         }
 
+        public static readonly ThemePalette RedBluePalette = new ThemePalette
+        {
+            IsPink = false,
+            IsRedBlue = true,
+            Primary = Color.FromArgb(37, 99, 235),             // 钴蓝主导航/焦点 #2563EB
+            PrimaryHover = Color.FromArgb(59, 130, 246),       // #3B82F6
+            PrimaryPressed = Color.FromArgb(29, 78, 216),      // #1D4ED8
+            NavAccent = Color.FromArgb(37, 99, 235),           // #2563EB
+            NavAccentSoft = Color.FromArgb(239, 246, 255),     // 冰蓝选中胶囊 #EFF6FF
+            CtaAccent = Color.FromArgb(225, 29, 72),           // 珊瑚绯红主发送 CTA #E11D48
+            DangerRed = Color.FromArgb(225, 29, 72),
+            SwitchOnGreen = Color.FromArgb(52, 199, 89),
+            FocusRing = Color.FromArgb(90, 37, 99, 235),
+
+            LightPaperBg = Color.FromArgb(245, 247, 251),      // 冷雾画布 #F5F7FB
+            LightSidebarBg = Color.FromArgb(250, 251, 254),    // 磨砂玻璃透白侧栏 rgba(255,255,255,0.78) on #F5F7FB
+            LightCardBg = Color.FromArgb(255, 255, 255),       // 纯净白卡 #FFFFFF
+            LightTextPrimary = Color.FromArgb(15, 23, 42),     // #0F172A
+            LightTextSecondary = Color.FromArgb(100, 116, 139),// #64748B
+            LightTextMuted = Color.FromArgb(148, 163, 184),    // #94A3B8
+            LightChipText = Color.FromArgb(51, 65, 85),        // #334155
+            LightDivider = Color.FromArgb(226, 232, 240),      // #E2E8F0
+            LightBorder = Color.FromArgb(226, 232, 240),       // #E2E8F0 1px 发丝线
+            LightRowHover = Color.FromArgb(248, 250, 252),     // #F8FAFC
+            LightRowSelected = Color.FromArgb(239, 246, 255),  // #EFF6FF
+            LightSearchBg = Color.FromArgb(241, 245, 249),     // #F1F5F9
+            LightScrollThumb = Color.FromArgb(110, 100, 116, 139),
+
+            DarkPaperBg = Color.FromArgb(18, 22, 31),          // 深海夜蓝 #12161F
+            DarkSidebarBg = Color.FromArgb(24, 29, 41),        // #181D29
+            DarkCardBg = Color.FromArgb(30, 36, 50),           // #1E2432
+            DarkSecondaryBtnBg = Color.FromArgb(38, 46, 63),
+            DarkElevatedBg = Color.FromArgb(46, 56, 76),
+            DarkTextPrimary = Color.FromArgb(241, 245, 249),
+            DarkTextSecondary = Color.FromArgb(148, 163, 184),
+            DarkTextMuted = Color.FromArgb(100, 116, 139),
+            DarkDivider = Color.FromArgb(46, 55, 74),
+            DarkPrimaryAccent = Color.FromArgb(59, 130, 246),
+            DarkRowHover = Color.FromArgb(35, 44, 62),
+            DarkRowSelected = Color.FromArgb(30, 50, 88),
+            DarkScrollThumb = Color.FromArgb(130, 255, 255, 255)
+        };
+
         public static readonly ThemePalette OrangePalette = new ThemePalette
         {
             IsPink = false,
+            IsRedBlue = false,
             Primary = Color.FromArgb(255, 80, 0),              // 品牌活力橙 #FF5000
             PrimaryHover = Color.FromArgb(255, 102, 26),       // #FF661A
             PrimaryPressed = Color.FromArgb(224, 68, 0),       // #E04400
+            NavAccent = Color.FromArgb(255, 80, 0),
+            NavAccentSoft = Color.FromArgb(255, 240, 232),
+            CtaAccent = Color.FromArgb(255, 80, 0),
             DangerRed = Color.FromArgb(255, 59, 48),           // #FF3B30
             SwitchOnGreen = Color.FromArgb(52, 199, 89),       // #34C759
             FocusRing = Color.FromArgb(90, 255, 80, 0),        // 0 0 0 3px rgba(accent, 0.35)
 
-            LightPaperBg = Color.FromArgb(251, 250, 248),      // 温润质感白 #FBFAF8
+            LightPaperBg = Color.FromArgb(250, 247, 242),      // 暖纸白画布 #FAF7F2
             LightSidebarBg = Color.FromArgb(245, 245, 247),    // macOS 侧边栏灰 #F5F5F7
             LightCardBg = Color.FromArgb(255, 255, 255),       // 纯白表面 #FFFFFF
             LightTextPrimary = Color.FromArgb(29, 29, 31),     // Apple 炭墨 #1D1D1F
@@ -268,9 +321,13 @@ namespace HuahuaHelper
         public static readonly ThemePalette PinkPalette = new ThemePalette
         {
             IsPink = true,
+            IsRedBlue = false,
             Primary = Color.FromArgb(250, 114, 152),           // 樱粉强调色 #FA7298
             PrimaryHover = Color.FromArgb(252, 134, 166),      // #FC86A6
             PrimaryPressed = Color.FromArgb(228, 90, 128),     // #E45A80
+            NavAccent = Color.FromArgb(250, 114, 152),
+            NavAccentSoft = Color.FromArgb(253, 239, 244),
+            CtaAccent = Color.FromArgb(250, 114, 152),
             DangerRed = Color.FromArgb(255, 59, 48),           // #FF3B30
             SwitchOnGreen = Color.FromArgb(52, 199, 89),       // #34C759
             FocusRing = Color.FromArgb(90, 250, 114, 152),     // 0 0 0 3px rgba(pink, 0.35)
@@ -308,11 +365,16 @@ namespace HuahuaHelper
 
         public static void SetScheme(string scheme)
         {
-            Current = (scheme == "pink") ? PinkPalette : OrangePalette;
+            if (scheme == "pink") Current = PinkPalette;
+            else if (scheme == "redblue") Current = RedBluePalette;
+            else Current = OrangePalette;
         }
 
         // 兼容静态访问属性（动态指向 Current）
         public static Color Orange { get { return Current.Primary; } }
+        public static Color NavAccent { get { return Current.NavAccent; } }
+        public static Color NavAccentSoft { get { return Current.NavAccentSoft; } }
+        public static Color CtaAccent { get { return Current.CtaAccent; } }
         public static Color OrangeHover { get { return Current.PrimaryHover; } }
         public static Color OrangePressed { get { return Current.PrimaryPressed; } }
         public static Color DangerRed { get { return Current.DangerRed; } }
@@ -397,7 +459,7 @@ namespace HuahuaHelper
         private const int DWMWA_BORDER_COLOR = 34;
         private const int DWMWCP_ROUND = 2;
 
-        public static void ApplyModernWindowStyle(Form form, bool isDark)
+        public static void ApplyModernWindowStyle(Form form, bool isDark, bool extendGlassMargins = true)
         {
             if (form == null || !form.IsHandleCreated) return;
             try
@@ -414,9 +476,12 @@ namespace HuahuaHelper
                 int colorRef = bdr.R | (bdr.G << 8) | (bdr.B << 16);
                 DwmSetWindowAttribute(form.Handle, DWMWA_BORDER_COLOR, ref colorRef, sizeof(int));
 
-                // 触发 DWM 非客户区柔和立体投影
-                MARGINS m = new MARGINS { cxLeftWidth = 1, cxRightWidth = 1, cyTopHeight = 1, cyBottomHeight = 1 };
-                DwmExtendFrameIntoClientArea(form.Handle, ref m);
+                if (extendGlassMargins)
+                {
+                    // 无边框弹窗触发 DWM 非客户区柔和立体投影（主窗体已有 WS_THICKFRAME 原生阴影，不再扩展玻璃层以免还原闪黑帧）
+                    MARGINS m = new MARGINS { cxLeftWidth = 1, cxRightWidth = 1, cyTopHeight = 1, cyBottomHeight = 1 };
+                    DwmExtendFrameIntoClientArea(form.Handle, ref m);
+                }
             }
             catch { }
         }
@@ -447,6 +512,15 @@ namespace HuahuaHelper
 
     public class ResizePassPanel : Panel
     {
+        public ResizePassPanel()
+        {
+            this.SetStyle(ControlStyles.AllPaintingInWmPaint |
+                          ControlStyles.OptimizedDoubleBuffer |
+                          ControlStyles.UserPaint |
+                          ControlStyles.SupportsTransparentBackColor |
+                          ControlStyles.ResizeRedraw, true);
+        }
+
         protected override void WndProc(ref Message m)
         {
             if (Win32WindowStyler.TryPassEdgeHitTest(this, ref m)) return;
@@ -503,6 +577,7 @@ namespace HuahuaHelper
     {
         Primary,
         Secondary,
+        OutlineAccent,
         Ghost,
         Destructive
     }
@@ -607,10 +682,19 @@ namespace HuahuaHelper
                 }
             }
 
-            // 2. 极轻外层投影（仅 Primary 与 Secondary 在未按下态保留）
-            if (!isPressed && isEnabled && (variant == ButtonVariant.Primary || variant == ButtonVariant.Secondary))
+            // 2. 多层柔和环境投影（Primary 带轻微强调色晕影 + Secondary/OutlineAccent 轻阴影）
+            if (!isPressed && isEnabled && (variant == ButtonVariant.Primary || variant == ButtonVariant.Secondary || variant == ButtonVariant.OutlineAccent))
             {
-                int shadowAlpha = variant == ButtonVariant.Primary ? 34 : (isDark ? 24 : 14);
+                if (variant == ButtonVariant.Primary)
+                {
+                    Rectangle glowRect = new Rectangle(drawRect.X, drawRect.Y + 2, drawRect.Width, drawRect.Height);
+                    using (GraphicsPath gPath = CreateRoundedPath(glowRect, radius))
+                    using (Brush gBrush = new SolidBrush(WarmTheme.ApplyAlpha(accentColor, isDark ? 0.28f : 0.22f)))
+                    {
+                        g.FillPath(gBrush, gPath);
+                    }
+                }
+                int shadowAlpha = variant == ButtonVariant.Primary ? 24 : (isDark ? 24 : 14);
                 Rectangle shRect = new Rectangle(drawRect.X, drawRect.Y + 1, drawRect.Width, drawRect.Height);
                 using (GraphicsPath sPath = CreateRoundedPath(shRect, radius))
                 using (Brush sBrush = new SolidBrush(Color.FromArgb(shadowAlpha, 0, 0, 0)))
@@ -665,6 +749,24 @@ namespace HuahuaHelper
 
                     Color bdrCol = isDark ? WarmTheme.HairlineDark : WarmTheme.BorderSecondaryLight;
                     using (Pen pen = new Pen(WarmTheme.ApplyAlpha(bdrCol, opacity), 1))
+                    {
+                        g.DrawPath(pen, path);
+                    }
+                }
+                else if (variant == ButtonVariant.OutlineAccent)
+                {
+                    // OutlineAccent：纯白/深色底 + 1px 强调色精细描边（红蓝主题「填入」按钮）
+                    Color normalBg = isDark ? WarmTheme.DarkSecondaryBtnBg : WarmTheme.LightCardBg;
+                    Color hoverBg = isDark
+                        ? WarmTheme.BlendColor(normalBg, accentColor, 0.18f)
+                        : WarmTheme.BlendColor(normalBg, accentColor, 0.08f);
+                    Color pressBg = WarmTheme.BlendColor(normalBg, accentColor, 0.16f);
+                    Color fill = isPressed ? pressBg : WarmTheme.BlendColor(normalBg, hoverBg, hp);
+                    fill = WarmTheme.ApplyAlpha(fill, opacity);
+
+                    using (Brush b = new SolidBrush(fill)) g.FillPath(b, path);
+                    Color bdrCol = WarmTheme.ApplyAlpha(accentColor, isDark ? 0.72f : (0.55f + 0.35f * hp) * opacity);
+                    using (Pen pen = new Pen(bdrCol, 1))
                     {
                         g.DrawPath(pen, path);
                     }
@@ -1113,6 +1215,27 @@ namespace HuahuaHelper
                 g.DrawArc(arcPen, x, y, size, size, startAngle, 110f);
             }
         }
+
+        /// <summary>
+        /// 6 点拖拽手柄图标（subtle 2x3 drag handle dots）
+        /// </summary>
+        public static void DrawVectorDragHandle(Graphics g, Rectangle rect, Color color)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float cx = rect.X + rect.Width / 2f;
+            float cy = rect.Y + rect.Height / 2f;
+            float dx = 2.4f;
+            float dy = 4.0f;
+            using (Brush b = new SolidBrush(color))
+            {
+                for (int row = -1; row <= 1; row++)
+                {
+                    float py = cy + row * dy - 1.1f;
+                    g.FillEllipse(b, cx - dx - 1.1f, py, 2.2f, 2.2f);
+                    g.FillEllipse(b, cx + dx - 1.1f, py, 2.2f, 2.2f);
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -1530,9 +1653,13 @@ namespace HuahuaHelper
         private Bitmap _cachedBgBitmap = null;
         private int _bgRenderVersion = 0;
         private Font _titleFont;
+        private Font _titleBoldFont;
         private Font _secFont;
+        private Font _chipFont;
         private Font _btnFont;
         private Font _btnBoldFont;
+        private readonly Dictionary<string, Bitmap> _thumbCache = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _thumbPending = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         // 拖拽自定义排序状态
         public bool AllowReorder { get; set; }
@@ -1594,7 +1721,8 @@ namespace HuahuaHelper
                 int maxScroll = GetMaxScroll();
                 if (maxScroll > 0)
                 {
-                    _scrollOffset -= (e.Delta / 120) * ItemHeight;
+                    int step = IsCardLayout() ? Math.Max(40, GetEffectiveRowHeight() / 2) : GetEffectiveRowHeight();
+                    _scrollOffset -= (e.Delta / 120) * step;
                     if (_scrollOffset < 0) _scrollOffset = 0;
                     if (_scrollOffset > maxScroll) _scrollOffset = maxScroll;
                     ShowScrollBarBriefly();
@@ -1653,10 +1781,28 @@ namespace HuahuaHelper
             };
         }
 
+        private bool IsCardLayout()
+        {
+            return this.ClientSize.Width >= 420;
+        }
+
+        private int GetEffectiveRowHeight()
+        {
+            if (!IsCardLayout()) return ItemHeight;
+            if (CustomFontSize >= 14.0F) return 136;
+            if (CustomFontSize >= 12.0F) return 128;
+            if (CustomFontSize >= 10.5F) return 120;
+            if (CustomFontSize >= 8.5F) return 112;
+            if (CustomFontSize >= 6.5F) return 94;
+            return 82;
+        }
+
         private void UpdateDragInsertGap(int mouseY)
         {
             if (Items == null || Items.Count == 0) { _dragInsertGapIndex = -1; return; }
-            int gap = (int)Math.Round((double)(mouseY + _scrollOffset) / ItemHeight);
+            int rowH = GetEffectiveRowHeight();
+            int topPad = IsCardLayout() ? 6 : 0;
+            int gap = (int)Math.Round((double)(mouseY + _scrollOffset - topPad) / rowH);
             if (gap < 0) gap = 0;
             if (gap > Items.Count) gap = Items.Count;
             _dragInsertGapIndex = gap;
@@ -1699,12 +1845,66 @@ namespace HuahuaHelper
         private void RebuildFonts()
         {
             if (_titleFont != null) _titleFont.Dispose();
+            if (_titleBoldFont != null) _titleBoldFont.Dispose();
             if (_secFont != null) _secFont.Dispose();
-            if (_btnFont == null) _btnFont = WarmTheme.CreateFont(8.8F, FontStyle.Regular);
-            if (_btnBoldFont == null) _btnBoldFont = WarmTheme.CreateFont(8.8F, FontStyle.Bold);
+            if (_chipFont != null) _chipFont.Dispose();
+            if (_btnFont == null) _btnFont = WarmTheme.CreateFont(9F, FontStyle.Regular);
+            if (_btnBoldFont == null) _btnBoldFont = WarmTheme.CreateFont(9F, FontStyle.Bold);
 
             _titleFont = WarmTheme.CreateFont(CustomFontSize, FontStyle.Regular);
+            _titleBoldFont = WarmTheme.CreateFont(Math.Max(5.2F, CustomFontSize + 0.5F), FontStyle.Bold);
             _secFont = WarmTheme.CreateFont(GetSecondaryFontSize(CustomFontSize), FontStyle.Regular);
+            _chipFont = WarmTheme.CreateFont(CustomFontSize < 8.0F ? 7.2F : 8.0F, FontStyle.Regular);
+        }
+
+        private Bitmap TryGetThumbnail(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            Bitmap cached;
+            if (_thumbCache.TryGetValue(path, out cached)) return cached;
+            if (_thumbPending.Contains(path) || _thumbCache.Count >= 64) return null;
+
+            string resolved = path;
+            if (!Path.IsPathRooted(resolved))
+                resolved = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, resolved.Replace('/', '\\'));
+            if (!File.Exists(resolved)) return null;
+
+            _thumbPending.Add(path);
+            Task.Factory.StartNew(() =>
+            {
+                try
+                {
+                    using (Image src = Image.FromFile(resolved))
+                    {
+                        Bitmap thumb = new Bitmap(28, 28, PixelFormat.Format32bppPArgb);
+                        using (Graphics g = Graphics.FromImage(thumb))
+                        {
+                            g.SmoothingMode = SmoothingMode.AntiAlias;
+                            DrawImageCover(g, src, new Rectangle(0, 0, 28, 28), true);
+                        }
+                        if (this.IsHandleCreated && !this.IsDisposed)
+                        {
+                            this.BeginInvoke((Action)(() =>
+                            {
+                                _thumbPending.Remove(path);
+                                if (!_thumbCache.ContainsKey(path)) _thumbCache[path] = thumb;
+                                else thumb.Dispose();
+                                this.Invalidate();
+                            }));
+                        }
+                        else
+                        {
+                            thumb.Dispose();
+                        }
+                    }
+                }
+                catch
+                {
+                    if (this.IsHandleCreated && !this.IsDisposed)
+                        this.BeginInvoke((Action)(() => _thumbPending.Remove(path)));
+                }
+            });
+            return null;
         }
 
         private void RebuildBgCacheAsync()
@@ -1767,9 +1967,12 @@ namespace HuahuaHelper
 
         public void SetTheme(string theme, Image bgImg)
         {
-            ThemeType = theme ?? "white";
+            string nextTheme = theme ?? "white";
+            bool same = (ThemeType == nextTheme && ReferenceEquals(CustomBgImage, bgImg) &&
+                         (nextTheme != "custom" || (_cachedBgBitmap != null && _cachedBgBitmap.Size == this.ClientSize)));
+            ThemeType = nextTheme;
             CustomBgImage = bgImg;
-            RebuildBgCacheAsync();
+            if (!same) RebuildBgCacheAsync();
             this.Invalidate();
         }
 
@@ -1895,9 +2098,11 @@ namespace HuahuaHelper
         private void EnsureSelectedVisible()
         {
             if (_selectedIndex < 0) return;
-            int top = _selectedIndex * ItemHeight;
-            int bot = top + ItemHeight;
-            if (top < _scrollOffset) _scrollOffset = top;
+            int rowH = GetEffectiveRowHeight();
+            int topPad = IsCardLayout() ? 6 : 0;
+            int top = topPad + _selectedIndex * rowH;
+            int bot = top + rowH;
+            if (top < _scrollOffset) _scrollOffset = Math.Max(0, top - topPad);
             else if (bot > _scrollOffset + this.ClientSize.Height) _scrollOffset = bot - this.ClientSize.Height;
             ClampScroll();
             ShowScrollBarBriefly();
@@ -1906,13 +2111,27 @@ namespace HuahuaHelper
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            if (this.ClientSize.Width <= 0 || this.ClientSize.Height <= 0) return;
+            Form f = this.FindForm();
+            if (f != null && f.WindowState == FormWindowState.Minimized) return;
+
             ClampScroll();
-            RebuildBgCacheAsync();
+            if (_cachedBgBitmap == null || _cachedBgBitmap.Width != this.ClientSize.Width || _cachedBgBitmap.Height != this.ClientSize.Height)
+            {
+                RebuildBgCacheAsync();
+            }
+        }
+
+        private int GetTotalContentHeight()
+        {
+            if (Items == null || Items.Count == 0) return 0;
+            int topPad = IsCardLayout() ? 10 : 0;
+            return topPad + Items.Count * GetEffectiveRowHeight();
         }
 
         private int GetMaxScroll()
         {
-            return Math.Max(0, Items.Count * ItemHeight - this.ClientSize.Height);
+            return Math.Max(0, GetTotalContentHeight() - this.ClientSize.Height);
         }
 
         private void ClampScroll()
@@ -1924,12 +2143,12 @@ namespace HuahuaHelper
 
         private bool NeedsScrollBar()
         {
-            return Items.Count * ItemHeight > this.ClientSize.Height;
+            return GetTotalContentHeight() > this.ClientSize.Height;
         }
 
         private Rectangle GetScrollThumbRect()
         {
-            int totalH = Items.Count * ItemHeight;
+            int totalH = GetTotalContentHeight();
             int viewH = this.ClientSize.Height;
             if (totalH <= viewH || viewH <= 0) return Rectangle.Empty;
 
@@ -1937,8 +2156,18 @@ namespace HuahuaHelper
             int maxThumbY = viewH - thumbH;
             int maxScroll = totalH - viewH;
             int thumbY = maxScroll > 0 ? (int)((double)_scrollOffset / maxScroll * maxThumbY) : 0;
-            int barW = (_isHoveringScroll || _isDraggingScroll) ? 7 : 6;
-            return new Rectangle(this.ClientSize.Width - barW - 3, thumbY + 3, barW, Math.Max(20, thumbH - 6));
+            int barW = (_isHoveringScroll || _isDraggingScroll) ? 6 : 5;
+            return new Rectangle(this.ClientSize.Width - barW - 4, thumbY + 3, barW, Math.Max(20, thumbH - 6));
+        }
+
+        private int HitRowIndex(int mouseY)
+        {
+            if (Items == null || Items.Count == 0) return -1;
+            int topPad = IsCardLayout() ? 6 : 0;
+            int rel = mouseY + _scrollOffset - topPad;
+            if (rel < 0) return -1;
+            int idx = rel / GetEffectiveRowHeight();
+            return (idx >= 0 && idx < Items.Count) ? idx : -1;
         }
 
         private float GetSecondaryFontSize(float titleSize)
@@ -1946,24 +2175,47 @@ namespace HuahuaHelper
             if (titleSize >= 15.0F) return 11.0F;
             if (titleSize >= 13.0F) return 9.8F;
             if (titleSize >= 11.0F) return 8.8F;
-            return 8.0F;
+            if (titleSize >= 8.5F) return 8.0F;
+            if (titleSize >= 6.5F) return 6.2F;
+            return 4.8F;
         }
 
         private void ComputeRowButtonRects(int rowY, int usableW, out Rectangle rEdit, out Rectangle rFill, out Rectangle rSend)
         {
-            int sendW = 36;
-            int fillW = 32;
-            int editW = 26;
-            int btnH = Math.Min(26, ItemHeight - 10);
-            int btnY = rowY + (ItemHeight - btnH) / 2;
+            if (IsCardLayout())
+            {
+                int rowH = GetEffectiveRowHeight();
+                int cardH = rowH - 10;
+                int cardRight = this.ClientSize.Width - 20;
+                int sendW = 58;
+                int fillW = 54;
+                int editW = 28;
+                int btnH = 30;
+                int btnY = rowY + (cardH - btnH) / 2;
 
-            int sendLeft = usableW - sendW - 6;
-            int fillLeft = sendLeft - fillW - 4;
-            int editLeft = fillLeft - editW - 4;
+                int sendLeft = cardRight - sendW - 14;
+                int fillLeft = sendLeft - fillW - 8;
+                int editLeft = fillLeft - editW - 6;
 
-            rSend = new Rectangle(sendLeft, btnY, sendW, btnH);
-            rFill = new Rectangle(fillLeft, btnY, fillW, btnH);
-            rEdit = new Rectangle(editLeft, btnY, editW, btnH);
+                rSend = new Rectangle(sendLeft, btnY, sendW, btnH);
+                rFill = new Rectangle(fillLeft, btnY, fillW, btnH);
+                rEdit = new Rectangle(editLeft, btnY, editW, btnH);
+                return;
+            }
+
+            int cSendW = 36;
+            int cFillW = 32;
+            int cEditW = 26;
+            int cBtnH = Math.Min(26, ItemHeight - 10);
+            int cBtnY = rowY + (ItemHeight - cBtnH) / 2;
+
+            int cSendLeft = usableW - cSendW - 6;
+            int cFillLeft = cSendLeft - cFillW - 4;
+            int cEditLeft = cFillLeft - cEditW - 4;
+
+            rSend = new Rectangle(cSendLeft, cBtnY, cSendW, cBtnH);
+            rFill = new Rectangle(cFillLeft, cBtnY, cFillW, cBtnH);
+            rEdit = new Rectangle(cEditLeft, cBtnY, cEditW, cBtnH);
         }
 
         private void MiniPhraseListView_MouseMove(object sender, MouseEventArgs e)
@@ -2021,7 +2273,9 @@ namespace HuahuaHelper
             }
 
             int offset = _scrollOffset;
-            int newIdx = (e.Y + offset) / ItemHeight;
+            int topPad = IsCardLayout() ? 6 : 0;
+            int rowH = GetEffectiveRowHeight();
+            int newIdx = HitRowIndex(e.Y);
             int prevIdx = _hoverIndex;
             int prevType = _hoverBtnType;
 
@@ -2029,7 +2283,7 @@ namespace HuahuaHelper
             {
                 _hoverIndex = newIdx;
                 int usableW = this.ClientSize.Width - 6;
-                int itemY = (newIdx * ItemHeight) - offset;
+                int itemY = topPad + (newIdx * rowH) - offset;
                 Rectangle rEdit, rFill, rSend;
                 ComputeRowButtonRects(itemY, usableW, out rEdit, out rFill, out rSend);
 
@@ -2072,7 +2326,7 @@ namespace HuahuaHelper
                 return;
             }
 
-            int clickIdx = (e.Y + _scrollOffset) / ItemHeight;
+            int clickIdx = HitRowIndex(e.Y);
             if (clickIdx < 0 || clickIdx >= Items.Count)
             {
                 _hoverIndex = -1;
@@ -2142,7 +2396,7 @@ namespace HuahuaHelper
             CancelDragReorder();
             if (Items.Count == 0) return;
             Point pt = this.PointToClient(Cursor.Position);
-            int clickIdx = (pt.Y + _scrollOffset) / ItemHeight;
+            int clickIdx = HitRowIndex(pt.Y);
             if (clickIdx >= 0 && clickIdx < Items.Count)
             {
                 var item = Items[clickIdx];
@@ -2180,9 +2434,13 @@ namespace HuahuaHelper
                 if (_scrollFadeTimer != null) { _scrollFadeTimer.Stop(); _scrollFadeTimer.Dispose(); _scrollFadeTimer = null; }
                 if (_cachedBgBitmap != null) { _cachedBgBitmap.Dispose(); _cachedBgBitmap = null; }
                 if (_titleFont != null) { _titleFont.Dispose(); _titleFont = null; }
+                if (_titleBoldFont != null) { _titleBoldFont.Dispose(); _titleBoldFont = null; }
                 if (_secFont != null) { _secFont.Dispose(); _secFont = null; }
+                if (_chipFont != null) { _chipFont.Dispose(); _chipFont = null; }
                 if (_btnFont != null) { _btnFont.Dispose(); _btnFont = null; }
                 if (_btnBoldFont != null) { _btnBoldFont.Dispose(); _btnBoldFont = null; }
+                foreach (Bitmap tb in _thumbCache.Values) { if (tb != null) tb.Dispose(); }
+                _thumbCache.Clear();
             }
             base.Dispose(disposing);
         }
@@ -2256,20 +2514,24 @@ namespace HuahuaHelper
                 return;
             }
 
+            bool cardMode = IsCardLayout();
+            int rowH = GetEffectiveRowHeight();
+            int topPad = cardMode ? 6 : 0;
             int offset = _scrollOffset;
-            int start = Math.Max(0, offset / ItemHeight);
-            int count = (this.ClientSize.Height / ItemHeight) + 2;
+            int start = Math.Max(0, (offset - topPad) / rowH);
+            int count = (this.ClientSize.Height / rowH) + 3;
             int end = Math.Min(Items.Count - 1, start + count);
 
-            // 悬浮滚动条不常驻挤压列表内容宽度
             int usableW = this.ClientSize.Width - 6;
-
             Color textPrimary = isDark ? WarmTheme.DarkTextPrimary : WarmTheme.LightTextPrimary;
             Color textSecondary = isDark ? WarmTheme.DarkTextSecondary : WarmTheme.LightTextSecondary;
+            Color textMuted = isDark ? WarmTheme.DarkTextMuted : WarmTheme.LightTextMuted;
             Color rowLine = isDark ? WarmTheme.HairlineDark : WarmTheme.HairlineLight;
 
             Font titleFont = _titleFont;
+            Font titleBoldFont = _titleBoldFont;
             Font secFont = _secFont;
+            Font chipFont = _chipFont;
             Font btnFont = _btnFont;
             Font btnBoldFont = _btnBoldFont;
 
@@ -2278,113 +2540,317 @@ namespace HuahuaHelper
                 for (int i = start; i <= end; i++)
                 {
                     var item = Items[i];
-                    int y = (i * ItemHeight) - offset;
+                    int y = topPad + (i * rowH) - offset;
                     bool isHover = (i == _hoverIndex);
                     bool isSelected = (i == _selectedIndex);
 
-                    Rectangle rowRect = new Rectangle(6, y + 1, Math.Max(40, usableW - 6), ItemHeight - 2);
+                    if (cardMode)
+                    {
+                        int cardH = rowH - 10;
+                        Rectangle cardRect = new Rectangle(20, y, Math.Max(160, this.ClientSize.Width - 40), cardH);
 
-                    Color rowBg;
-                    if (isDark)
-                    {
-                        if (isSelected) rowBg = WarmTheme.DarkRowSelected;
-                        else if (isHover) rowBg = WarmTheme.DarkRowHover;
-                        else rowBg = WarmTheme.DarkPaperBg;
-                    }
-                    else if (ThemeType == "custom")
-                    {
-                        if (isSelected) rowBg = Color.FromArgb(230, WarmTheme.LightRowSelected);
-                        else if (isHover) rowBg = Color.FromArgb(215, WarmTheme.LightRowHover);
-                        else rowBg = Color.FromArgb(165, WarmTheme.LightCardBg);
-                    }
-                    else
-                    {
-                        if (isSelected) rowBg = WarmTheme.LightRowSelected;
-                        else if (isHover) rowBg = WarmTheme.LightRowHover;
-                        else rowBg = WarmTheme.LightCardBg;
-                    }
-
-                    if (isHover || isSelected || ThemeType == "custom")
-                    {
-                        using (GraphicsPath rowPath = GlassRenderer.CreateRoundedPath(rowRect, 8))
-                        using (Brush bgBrush = new SolidBrush(rowBg))
+                        Color cardBg;
+                        if (isDark)
                         {
-                            g.FillPath(bgBrush, rowPath);
-                            if (isSelected && this.Focused && this.ShowFocusCues)
+                            if (isSelected) cardBg = WarmTheme.DarkRowSelected;
+                            else if (isHover) cardBg = Color.FromArgb(42, 42, 46);
+                            else cardBg = WarmTheme.DarkCardBg;
+                        }
+                        else if (ThemeType == "custom")
+                        {
+                            if (isSelected) cardBg = Color.FromArgb(242, WarmTheme.LightRowSelected);
+                            else if (isHover) cardBg = Color.FromArgb(245, WarmTheme.LightCardBg);
+                            else cardBg = Color.FromArgb(228, WarmTheme.LightCardBg);
+                        }
+                        else
+                        {
+                            if (isSelected) cardBg = WarmTheme.LightRowSelected;
+                            else cardBg = WarmTheme.LightCardBg;
+                        }
+
+                        Color cardBorder;
+                        if (isSelected) cardBorder = WarmTheme.ApplyAlpha(WarmTheme.NavAccent, 0.72f);
+                        else if (isHover) cardBorder = isDark ? Color.FromArgb(72, WarmTheme.NavAccent) : WarmTheme.ApplyAlpha(WarmTheme.NavAccent, 0.48f);
+                        else cardBorder = isDark ? WarmTheme.HairlineDark : WarmTheme.LightBorder;
+
+                        int cardRadius = WarmTheme.Current.IsRedBlue ? 14 : 11;
+                        using (GraphicsPath cardPath = GlassRenderer.CreateRoundedPath(cardRect, cardRadius))
+                        using (Brush bgBrush = new SolidBrush(cardBg))
+                        using (Pen bdrPen = new Pen(cardBorder, (isSelected || isHover) ? 1.2f : 1f))
+                        {
+                            // 多层超柔和环境投影（悬停时微微抬升浮起）
+                            if (!isDark)
                             {
-                                using (Pen fp = new Pen(WarmTheme.ApplyAlpha(WarmTheme.Orange, 0.55f), 1.5f))
-                                    g.DrawPath(fp, rowPath);
+                                int sOff = isHover ? 3 : 2;
+                                int sAlp1 = isHover ? 16 : 8;
+                                int sAlp2 = isHover ? 8 : 5;
+                                Rectangle shRect2 = new Rectangle(cardRect.X + 2, cardRect.Y + sOff + 1, cardRect.Width - 4, cardRect.Height);
+                                using (GraphicsPath shPath2 = GlassRenderer.CreateRoundedPath(shRect2, cardRadius))
+                                using (Pen shPen2 = new Pen(Color.FromArgb(sAlp2, 15, 23, 42), 1))
+                                    g.DrawPath(shPen2, shPath2);
+
+                                Rectangle shRect1 = new Rectangle(cardRect.X + 1, cardRect.Y + sOff, cardRect.Width - 2, cardRect.Height);
+                                using (GraphicsPath shPath1 = GlassRenderer.CreateRoundedPath(shRect1, cardRadius))
+                                using (Pen shPen1 = new Pen(Color.FromArgb(sAlp1, 15, 23, 42), 1))
+                                    g.DrawPath(shPen1, shPath1);
+                            }
+                            g.FillPath(bgBrush, cardPath);
+                            g.DrawPath(bdrPen, cardPath);
+                        }
+
+                        // 左侧 6 点拖拽手柄
+                        Rectangle handleRect = new Rectangle(cardRect.X + 8, cardRect.Y + (cardH - 22) / 2, 16, 22);
+                        Color handleCol = (isHover || isSelected)
+                            ? (isDark ? WarmTheme.DarkTextSecondary : WarmTheme.LightTextSecondary)
+                            : (isDark ? Color.FromArgb(75, 255, 255, 255) : Color.FromArgb(70, 0, 0, 0));
+                        GlassRenderer.DrawVectorDragHandle(g, handleRect, handleCol);
+
+                        Rectangle rEdit, rFill, rSend;
+                        ComputeRowButtonRects(y, usableW, out rEdit, out rFill, out rSend);
+
+                        int bodyLeft = cardRect.X + 30;
+                        int bodyRight = rEdit.Left - 14;
+                        int bodyW = Math.Max(60, bodyRight - bodyLeft);
+
+                        // 1. 标题 + 分类标签胶囊
+                        int line1H = Math.Max(20, (int)Math.Ceiling(titleBoldFont.GetHeight(g)) + 2);
+                        string catText = string.IsNullOrEmpty(item.Category) ? "未分类" : item.Category;
+                        Size catSz = TextRenderer.MeasureText(catText, chipFont);
+                        int catChipW = Math.Min(96, catSz.Width + 12);
+
+                        Size titleSz = TextRenderer.MeasureText(item.Title ?? "", titleBoldFont);
+                        int maxTitleW = Math.Max(40, bodyW - catChipW - 10);
+                        int titleDrawW = Math.Min(maxTitleW, titleSz.Width + 4);
+
+                        Rectangle titleRect = new Rectangle(bodyLeft, cardRect.Y + 11, titleDrawW, line1H);
+                        TextRenderer.DrawText(g, item.Title ?? "", titleBoldFont, titleRect, textPrimary,
+                            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+
+                        Rectangle catRect = new Rectangle(titleRect.Right + 6, cardRect.Y + 12, catChipW, line1H - 2);
+                        Color catBg = isDark ? Color.FromArgb(26, 255, 255, 255) : WarmTheme.NavAccentSoft;
+                        Color catFg = isDark ? WarmTheme.DarkTextSecondary : WarmTheme.NavAccent;
+                        if (!WarmTheme.Current.IsRedBlue && !isDark)
+                        {
+                            catBg = Color.FromArgb(245, 241, 235);
+                            catFg = WarmTheme.LightTextSecondary;
+                        }
+                        using (GraphicsPath cp = GlassRenderer.CreateRoundedPath(catRect, 6))
+                        using (Brush cb = new SolidBrush(catBg))
+                        {
+                            g.FillPath(cb, cp);
+                        }
+                        TextRenderer.DrawText(g, catText, chipFont, catRect, catFg,
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+
+                        // 2. 是否有媒体附件芯片
+                        bool hasVideo = (item.ItemType == "video" && !string.IsNullOrEmpty(item.VideoPath));
+                        bool hasImg = (!hasVideo && !string.IsNullOrEmpty(item.ImagePath));
+                        bool hasMediaChip = hasVideo || hasImg;
+
+                        // 3. 多行回复正文预览（无芯片时留更多高度，有芯片时留 2 行并底置 28x28 媒体芯片）
+                        int previewTop = titleRect.Bottom + 3;
+                        int previewBottom = hasMediaChip ? (cardRect.Bottom - 39) : (cardRect.Bottom - 10);
+                        int previewH = Math.Max(18, previewBottom - previewTop);
+                        Rectangle previewRect = new Rectangle(bodyLeft, previewTop, bodyW, previewH);
+                        string previewText = string.IsNullOrWhiteSpace(item.Content)
+                            ? (hasVideo ? "仅发送视频文件" : (hasImg ? "仅发送图片附件" : "暂无正文内容"))
+                            : item.Content.Replace("\r\n", " ").Replace("\n", " ");
+                        Color previewCol = string.IsNullOrWhiteSpace(item.Content) ? textMuted : textSecondary;
+                        TextRenderer.DrawText(g, previewText, secFont, previewRect, previewCol,
+                            TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis);
+
+                        // 4. 精致 28x28 圆角媒体缩略图芯片
+                        if (hasMediaChip)
+                        {
+                            string mediaPath = hasVideo ? item.VideoPath : item.ImagePath;
+                            string mediaName = Path.GetFileName(mediaPath);
+                            if (string.IsNullOrEmpty(mediaName)) mediaName = hasVideo ? "视频文件" : "图片附件";
+                            Size chipTxtSz = TextRenderer.MeasureText(mediaName, chipFont);
+                            int chipW = Math.Min(bodyW, Math.Max(104, chipTxtSz.Width + 48));
+                            Rectangle chipRect = new Rectangle(bodyLeft, cardRect.Bottom - 36, chipW, 30);
+
+                            Color chipBg = isDark ? Color.FromArgb(30, 255, 255, 255) : WarmTheme.LightPaperBg;
+                            Color chipBdr = isDark ? WarmTheme.HairlineDark : WarmTheme.LightBorder;
+                            using (GraphicsPath mp = GlassRenderer.CreateRoundedPath(chipRect, 8))
+                            using (Brush mb = new SolidBrush(chipBg))
+                            using (Pen mpen = new Pen(chipBdr, 1))
+                            {
+                                g.FillPath(mb, mp);
+                                g.DrawPath(mpen, mp);
+                            }
+
+                            Rectangle iconBox = new Rectangle(chipRect.X + 2, chipRect.Y + 1, 28, 28);
+                            if (hasImg)
+                            {
+                                Bitmap thumb = TryGetThumbnail(mediaPath);
+                                if (thumb != null)
+                                {
+                                    using (GraphicsPath tp = GlassRenderer.CreateRoundedPath(iconBox, 6))
+                                    {
+                                        g.SetClip(tp);
+                                        g.DrawImage(thumb, iconBox);
+                                        g.ResetClip();
+                                    }
+                                }
+                                else
+                                {
+                                    Color boxFill = isDark ? WarmTheme.DarkSecondaryBtnBg : WarmTheme.NavAccentSoft;
+                                    using (GraphicsPath bp = GlassRenderer.CreateRoundedPath(iconBox, 6))
+                                    using (Brush bb = new SolidBrush(boxFill))
+                                        g.FillPath(bb, bp);
+                                    GlassRenderer.DrawVectorImageIcon(g, iconBox, WarmTheme.NavAccent);
+                                }
+                            }
+                            else
+                            {
+                                Color vBoxFill = isDark ? WarmTheme.DarkSecondaryBtnBg : Color.FromArgb(22, WarmTheme.CtaAccent);
+                                using (GraphicsPath bp = GlassRenderer.CreateRoundedPath(iconBox, 6))
+                                using (Brush bb = new SolidBrush(vBoxFill))
+                                    g.FillPath(bb, bp);
+                                GlassRenderer.DrawVectorVideoIcon(g, iconBox, WarmTheme.CtaAccent);
+                            }
+
+                            Rectangle chipTxtRect = new Rectangle(iconBox.Right + 8, chipRect.Y, Math.Max(24, chipRect.Width - 40), chipRect.Height);
+                            TextRenderer.DrawText(g, mediaName, chipFont, chipTxtRect, textSecondary,
+                                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+                        }
+
+                        // 5. 右侧操作按钮（Ghost 编辑 + 钴蓝描边「填入」 + 珊瑚红发光「发送」）
+                        bool hoverEdit = (isHover && _hoverBtnType == 1);
+                        bool pressEdit = (isHover && _pressedBtnType == 1);
+                        GlassRenderer.DrawModernButtonSurface(g, rEdit, ButtonVariant.Ghost, WarmTheme.NavAccent, isDark, hoverEdit ? 1f : 0f, pressEdit, false, true, 8);
+                        Color editIconCol = hoverEdit
+                            ? (isDark ? WarmTheme.DarkTextPrimary : WarmTheme.LightTextPrimary)
+                            : textMuted;
+                        GlassRenderer.DrawVectorEditIcon(g, rEdit, editIconCol);
+
+                        bool hoverFill = (isHover && _hoverBtnType == 2);
+                        bool pressFill = (isHover && _pressedBtnType == 2);
+                        ButtonVariant fillVar = WarmTheme.Current.IsRedBlue ? ButtonVariant.OutlineAccent : ButtonVariant.Secondary;
+                        Color fillAcc = WarmTheme.NavAccent;
+                        Color fillTxtCol = WarmTheme.Current.IsRedBlue
+                            ? (isDark ? Color.FromArgb(147, 197, 253) : WarmTheme.NavAccent)
+                            : textPrimary;
+                        GlassRenderer.DrawModernButtonSurface(g, rFill, fillVar, fillAcc, isDark, hoverFill ? 1f : 0f, pressFill, false, true, 8);
+                        TextRenderer.DrawText(g, "填入", btnFont, rFill, fillTxtCol, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+
+                        bool hoverSend = (isHover && _hoverBtnType == 3);
+                        bool pressSend = (isHover && _pressedBtnType == 3);
+                        GlassRenderer.DrawModernButtonSurface(g, rSend, ButtonVariant.Primary, WarmTheme.CtaAccent, isDark, hoverSend ? 1f : 0f, pressSend, false, true, 8);
+                        TextRenderer.DrawText(g, "发送", btnBoldFont, rSend, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+
+                        if (_isReordering && i == _dragReorderIndex)
+                        {
+                            Color dimCol = isDark ? Color.FromArgb(145, WarmTheme.DarkPaperBg) : Color.FromArgb(155, WarmTheme.LightPaperBg);
+                            using (GraphicsPath dimPath = GlassRenderer.CreateRoundedPath(cardRect, cardRadius))
+                            using (Brush dimBrush = new SolidBrush(dimCol))
+                            {
+                                g.FillPath(dimBrush, dimPath);
                             }
                         }
                     }
                     else
                     {
-                        using (Brush bgBrush = new SolidBrush(rowBg))
+                        // 窄屏侧边挂窗紧凑双行模式
+                        Rectangle rowRect = new Rectangle(6, y + 1, Math.Max(40, usableW - 6), ItemHeight - 2);
+
+                        Color rowBg;
+                        if (isDark)
                         {
-                            g.FillRectangle(bgBrush, new Rectangle(0, y, this.ClientSize.Width, ItemHeight));
+                            if (isSelected) rowBg = WarmTheme.DarkRowSelected;
+                            else if (isHover) rowBg = WarmTheme.DarkRowHover;
+                            else rowBg = WarmTheme.DarkPaperBg;
                         }
-                    }
-
-                    if (!isHover && !isSelected)
-                    {
-                        g.DrawLine(linePen, 14, y + ItemHeight - 1, usableW - 6, y + ItemHeight - 1);
-                    }
-
-                    Rectangle rEdit, rFill, rSend;
-                    ComputeRowButtonRects(y, usableW, out rEdit, out rFill, out rSend);
-
-                    int textLeft = 14;
-                    int textW = Math.Max(20, rEdit.Left - textLeft - 8);
-                    int line1H = (int)Math.Ceiling(titleFont.GetHeight(g));
-                    int line2H = (int)Math.Ceiling(secFont.GetHeight(g));
-                    int totalTxtH = line1H + line2H;
-                    int txtStartY = y + Math.Max(2, (ItemHeight - totalTxtH) / 2);
-
-                    Rectangle titleRect = new Rectangle(textLeft, txtStartY, textW, line1H);
-                    Rectangle secRect = new Rectangle(textLeft, txtStartY + line1H, textW, line2H);
-
-                    TextRenderer.DrawText(g, item.Title, titleFont, titleRect, textPrimary,
-                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
-
-                    string subInfo = string.IsNullOrEmpty(item.Category) ? "未分类" : item.Category;
-                    if (item.ItemType == "video" && !string.IsNullOrEmpty(item.VideoPath))
-                        subInfo += " · 视频";
-                    else if (!string.IsNullOrEmpty(item.ImagePath))
-                        subInfo += " · 带图";
-
-                    TextRenderer.DrawText(g, subInfo, secFont, secRect, textSecondary,
-                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
-
-                    // 1. 编辑（Ghost 无边框幽灵按钮：平时透明，悬停现柔和圆角底）
-                    bool hoverEdit = (isHover && _hoverBtnType == 1);
-                    bool pressEdit = (isHover && _pressedBtnType == 1);
-                    GlassRenderer.DrawModernButtonSurface(g, rEdit, ButtonVariant.Ghost, WarmTheme.Orange, isDark, hoverEdit ? 1f : 0f, pressEdit, false, true, 6);
-                    Color editIconCol = hoverEdit
-                        ? (isDark ? WarmTheme.DarkTextPrimary : WarmTheme.LightTextPrimary)
-                        : (isDark ? WarmTheme.DarkTextMuted : WarmTheme.LightTextMuted);
-                    GlassRenderer.DrawVectorEditIcon(g, rEdit, editIconCol);
-
-                    // 2. 填入（Secondary 次级质感按钮）
-                    bool hoverFill = (isHover && _hoverBtnType == 2);
-                    bool pressFill = (isHover && _pressedBtnType == 2);
-                    GlassRenderer.DrawModernButtonSurface(g, rFill, ButtonVariant.Secondary, WarmTheme.Orange, isDark, hoverFill ? 1f : 0f, pressFill, false, true, 6);
-                    Color fillTxt = isDark ? WarmTheme.DarkTextPrimary : WarmTheme.LightTextPrimary;
-                    TextRenderer.DrawText(g, "填", btnFont, rFill, fillTxt, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-
-                    // 3. 发送（Primary 强调色主按钮 + inset 高光）
-                    bool hoverSend = (isHover && _hoverBtnType == 3);
-                    bool pressSend = (isHover && _pressedBtnType == 3);
-                    GlassRenderer.DrawModernButtonSurface(g, rSend, ButtonVariant.Primary, WarmTheme.Orange, isDark, hoverSend ? 1f : 0f, pressSend, false, true, 6);
-                    TextRenderer.DrawText(g, "发", btnBoldFont, rSend, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-
-                    // 若为正在拖拽的源行，覆盖半透明遮罩形成柔和占位感
-                    if (_isReordering && i == _dragReorderIndex)
-                    {
-                        Color dimCol = isDark ? Color.FromArgb(145, WarmTheme.DarkPaperBg) : Color.FromArgb(155, WarmTheme.LightPaperBg);
-                        using (GraphicsPath dimPath = GlassRenderer.CreateRoundedPath(rowRect, 8))
-                        using (Brush dimBrush = new SolidBrush(dimCol))
+                        else if (ThemeType == "custom")
                         {
-                            g.FillPath(dimBrush, dimPath);
+                            if (isSelected) rowBg = Color.FromArgb(230, WarmTheme.LightRowSelected);
+                            else if (isHover) rowBg = Color.FromArgb(215, WarmTheme.LightRowHover);
+                            else rowBg = Color.FromArgb(165, WarmTheme.LightCardBg);
+                        }
+                        else
+                        {
+                            if (isSelected) rowBg = WarmTheme.LightRowSelected;
+                            else if (isHover) rowBg = WarmTheme.LightRowHover;
+                            else rowBg = WarmTheme.LightCardBg;
+                        }
+
+                        if (isHover || isSelected || ThemeType == "custom")
+                        {
+                            using (GraphicsPath rowPath = GlassRenderer.CreateRoundedPath(rowRect, 8))
+                            using (Brush bgBrush = new SolidBrush(rowBg))
+                            {
+                                g.FillPath(bgBrush, rowPath);
+                                if (isSelected && this.Focused && this.ShowFocusCues)
+                                {
+                                    using (Pen fp = new Pen(WarmTheme.ApplyAlpha(WarmTheme.Orange, 0.55f), 1.5f))
+                                        g.DrawPath(fp, rowPath);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using (Brush bgBrush = new SolidBrush(rowBg))
+                            {
+                                g.FillRectangle(bgBrush, new Rectangle(0, y, this.ClientSize.Width, ItemHeight));
+                            }
+                        }
+
+                        if (!isHover && !isSelected)
+                        {
+                            g.DrawLine(linePen, 14, y + ItemHeight - 1, usableW - 6, y + ItemHeight - 1);
+                        }
+
+                        Rectangle rEdit, rFill, rSend;
+                        ComputeRowButtonRects(y, usableW, out rEdit, out rFill, out rSend);
+
+                        int textLeft = 14;
+                        int textW = Math.Max(20, rEdit.Left - textLeft - 8);
+                        int line1H = (int)Math.Ceiling(titleFont.GetHeight(g));
+                        int line2H = (int)Math.Ceiling(secFont.GetHeight(g));
+                        int totalTxtH = line1H + line2H;
+                        int txtStartY = y + Math.Max(2, (ItemHeight - totalTxtH) / 2);
+
+                        Rectangle titleRect = new Rectangle(textLeft, txtStartY, textW, line1H);
+                        Rectangle secRect = new Rectangle(textLeft, txtStartY + line1H, textW, line2H);
+
+                        TextRenderer.DrawText(g, item.Title, titleFont, titleRect, textPrimary,
+                            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+
+                        string subInfo = string.IsNullOrEmpty(item.Category) ? "未分类" : item.Category;
+                        if (item.ItemType == "video" && !string.IsNullOrEmpty(item.VideoPath))
+                            subInfo += " · 视频";
+                        else if (!string.IsNullOrEmpty(item.ImagePath))
+                            subInfo += " · 带图";
+
+                        TextRenderer.DrawText(g, subInfo, secFont, secRect, textSecondary,
+                            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+
+                        bool hoverEdit = (isHover && _hoverBtnType == 1);
+                        bool pressEdit = (isHover && _pressedBtnType == 1);
+                        GlassRenderer.DrawModernButtonSurface(g, rEdit, ButtonVariant.Ghost, WarmTheme.Orange, isDark, hoverEdit ? 1f : 0f, pressEdit, false, true, 6);
+                        Color editIconCol = hoverEdit
+                            ? (isDark ? WarmTheme.DarkTextPrimary : WarmTheme.LightTextPrimary)
+                            : textMuted;
+                        GlassRenderer.DrawVectorEditIcon(g, rEdit, editIconCol);
+
+                        bool hoverFill = (isHover && _hoverBtnType == 2);
+                        bool pressFill = (isHover && _pressedBtnType == 2);
+                        GlassRenderer.DrawModernButtonSurface(g, rFill, ButtonVariant.Secondary, WarmTheme.Orange, isDark, hoverFill ? 1f : 0f, pressFill, false, true, 6);
+                        TextRenderer.DrawText(g, "填", btnFont, rFill, textPrimary, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+
+                        bool hoverSend = (isHover && _hoverBtnType == 3);
+                        bool pressSend = (isHover && _pressedBtnType == 3);
+                        GlassRenderer.DrawModernButtonSurface(g, rSend, ButtonVariant.Primary, WarmTheme.Orange, isDark, hoverSend ? 1f : 0f, pressSend, false, true, 6);
+                        TextRenderer.DrawText(g, "发", btnBoldFont, rSend, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+
+                        if (_isReordering && i == _dragReorderIndex)
+                        {
+                            Color dimCol = isDark ? Color.FromArgb(145, WarmTheme.DarkPaperBg) : Color.FromArgb(155, WarmTheme.LightPaperBg);
+                            using (GraphicsPath dimPath = GlassRenderer.CreateRoundedPath(rowRect, 8))
+                            using (Brush dimBrush = new SolidBrush(dimCol))
+                            {
+                                g.FillPath(dimBrush, dimPath);
+                            }
                         }
                     }
                 }
@@ -2393,34 +2859,38 @@ namespace HuahuaHelper
             // 拖拽排序插入指示线 + 半透明悬浮跟随条
             if (_isReordering && _dragInsertGapIndex >= 0 && _dragReorderIndex >= 0 && _dragReorderIndex < Items.Count)
             {
-                int gapY = (_dragInsertGapIndex * ItemHeight) - offset;
-                if (gapY < 2) gapY = 2;
-                if (gapY > this.ClientSize.Height - 2) gapY = this.ClientSize.Height - 2;
+                int gapY = topPad + (_dragInsertGapIndex * rowH) - offset - (cardMode ? 5 : 0);
+                if (gapY < 3) gapY = 3;
+                if (gapY > this.ClientSize.Height - 3) gapY = this.ClientSize.Height - 3;
 
+                int lineLeft = cardMode ? 24 : 14;
+                int lineRight = cardMode ? (this.ClientSize.Width - 24) : (usableW - 6);
                 Color accent = WarmTheme.Orange;
                 using (Brush dotBrush = new SolidBrush(accent))
                 {
-                    g.FillEllipse(dotBrush, 8, gapY - 3, 6, 6);
+                    g.FillEllipse(dotBrush, lineLeft - 6, gapY - 3, 6, 6);
                 }
                 using (Pen lineAccent = new Pen(accent, 2f))
                 {
-                    g.DrawLine(lineAccent, 14, gapY, usableW - 6, gapY);
+                    g.DrawLine(lineAccent, lineLeft, gapY, lineRight, gapY);
                 }
 
-                // 跟随光标绘制轻盈悬浮预览条
-                int ghostY = Math.Max(4, Math.Min(this.ClientSize.Height - ItemHeight + 4, _dragCurY - ItemHeight / 2));
-                Rectangle ghostRect = new Rectangle(12, ghostY, Math.Max(60, usableW - 24), ItemHeight - 6);
-                Color ghostBg = isDark ? Color.FromArgb(228, WarmTheme.DarkElevatedBg) : Color.FromArgb(238, WarmTheme.LightCardBg);
-                Color ghostBorder = WarmTheme.ApplyAlpha(accent, 0.72f);
-                using (GraphicsPath gp = GlassRenderer.CreateRoundedPath(ghostRect, 8))
+                int ghostH = cardMode ? 44 : Math.Max(32, ItemHeight - 6);
+                int ghostY = Math.Max(4, Math.Min(this.ClientSize.Height - ghostH - 4, _dragCurY - ghostH / 2));
+                int ghostLeft = cardMode ? 28 : 12;
+                int ghostW = Math.Max(80, (cardMode ? this.ClientSize.Width - 56 : usableW - 24));
+                Rectangle ghostRect = new Rectangle(ghostLeft, ghostY, ghostW, ghostH);
+                Color ghostBg = isDark ? Color.FromArgb(232, WarmTheme.DarkElevatedBg) : Color.FromArgb(245, WarmTheme.LightCardBg);
+                Color ghostBorder = WarmTheme.ApplyAlpha(accent, 0.78f);
+                using (GraphicsPath gp = GlassRenderer.CreateRoundedPath(ghostRect, 9))
                 using (Brush gb = new SolidBrush(ghostBg))
-                using (Pen gpen = new Pen(ghostBorder, 1.2f))
+                using (Pen gpen = new Pen(ghostBorder, 1.3f))
                 {
                     g.FillPath(gb, gp);
                     g.DrawPath(gpen, gp);
                 }
-                Rectangle ghostTxtRect = new Rectangle(ghostRect.X + 12, ghostRect.Y, Math.Max(20, ghostRect.Width - 24), ghostRect.Height);
-                TextRenderer.DrawText(g, "↕ " + Items[_dragReorderIndex].Title, titleFont, ghostTxtRect, textPrimary,
+                Rectangle ghostTxtRect = new Rectangle(ghostRect.X + 14, ghostRect.Y, Math.Max(20, ghostRect.Width - 28), ghostRect.Height);
+                TextRenderer.DrawText(g, "↕  " + Items[_dragReorderIndex].Title, titleBoldFont, ghostTxtRect, textPrimary,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
             }
 
@@ -2716,15 +3186,16 @@ namespace HuahuaHelper
                     Font drawFont = isSel ? fBold : fReg;
                     if (hasIcon)
                     {
-                        int iconSz = 14;
+                        int iconSz = 13;
                         int gap = 4;
-                        Size ts = TextRenderer.MeasureText(g, _items[i], drawFont, new Size(int.MaxValue, itemRect.Height), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+                        TextFormatFlags tfFlags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
+                        Size ts = TextRenderer.MeasureText(g, _items[i], drawFont, new Size(int.MaxValue, itemRect.Height), tfFlags);
                         int totW = iconSz + gap + ts.Width;
-                        int sx = itemRect.X + Math.Max(3, (itemRect.Width - totW) / 2);
+                        int sx = itemRect.X + Math.Max(4, (itemRect.Width - totW) / 2);
                         Rectangle ir = new Rectangle(sx, itemRect.Y + (itemRect.Height - iconSz) / 2, iconSz, iconSz);
                         IconPainters[i](g, ir, txtCol);
-                        Rectangle tr = new Rectangle(sx + iconSz + gap, itemRect.Y, Math.Max(8, itemRect.Right - (sx + iconSz + gap)), itemRect.Height);
-                        TextRenderer.DrawText(g, _items[i], drawFont, tr, txtCol, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+                        Rectangle tr = new Rectangle(sx + iconSz + gap, itemRect.Y, Math.Max(8, itemRect.Right - (sx + iconSz + gap) - 3), itemRect.Height);
+                        TextRenderer.DrawText(g, _items[i], drawFont, tr, txtCol, tfFlags | TextFormatFlags.EndEllipsis);
                     }
                     else
                     {
@@ -3160,13 +3631,14 @@ namespace HuahuaHelper
     }
 
     /// <summary>
-    /// macOS 左侧导航侧边栏（宽屏 >=480px 自动展示：#F5F5F7 / #1E1E1E 微透灰底 + 圆角胶囊高亮块 + 数量徽章）
+    /// macOS 左侧导航侧边栏（200px 舒展宽度：#F5F5F7 / #1E1E1E 微透灰底 + 圆角胶囊高亮块 + 数量胶囊 + + 新建分类）
     /// </summary>
     public class SidebarCategoryPanel : Panel
     {
         public List<string> Categories { get; private set; }
         public Dictionary<string, int> CategoryCounts { get; private set; }
         public string ActiveCategory { get; private set; }
+        public string CurrentMode { get; set; }
         public bool IsDarkTheme { get; set; }
 
         public event Action<string> OnCategorySelected;
@@ -3185,7 +3657,8 @@ namespace HuahuaHelper
             Categories = new List<string>();
             CategoryCounts = new Dictionary<string, int>();
             ActiveCategory = "全部";
-            this.Width = 152;
+            CurrentMode = "text";
+            this.Width = 210;
             this.Cursor = Cursors.Hand;
             this.SetStyle(ControlStyles.AllPaintingInWmPaint |
                           ControlStyles.OptimizedDoubleBuffer |
@@ -3202,7 +3675,7 @@ namespace HuahuaHelper
             this.MouseLeave += (s, e) => { _hoverIdx = -1; _hoverAdd = false; _hoverDel = false; this.Invalidate(); };
             this.MouseWheel += (s, e) =>
             {
-                _scrollY = Math.Max(0, _scrollY - (e.Delta > 0 ? 28 : -28));
+                _scrollY = Math.Max(0, _scrollY - (e.Delta > 0 ? 32 : -32));
                 ClampScroll();
                 this.Invalidate();
             };
@@ -3245,11 +3718,19 @@ namespace HuahuaHelper
 
         private void ClampScroll()
         {
-            int contentH = 26 + Categories.Count * 30;
-            int viewH = Math.Max(40, this.Height - 40);
+            int contentH = 12 + Categories.Count * 34;
+            int viewH = Math.Max(40, this.Height - 82);
             int maxS = Math.Max(0, contentH - viewH);
             if (_scrollY > maxS) _scrollY = maxS;
             if (_scrollY < 0) _scrollY = 0;
+        }
+
+        private void GetFooterRects(out Rectangle addR, out Rectangle delR)
+        {
+            int y = this.Height - 40;
+            int delW = 30;
+            addR = new Rectangle(12, y, Math.Max(60, this.Width - 24 - delW - 6), 30);
+            delR = new Rectangle(addR.Right + 6, y, delW, 30);
         }
 
         private void HitTest(Point pt, out int hitIdx, out bool hitAdd, out bool hitDel)
@@ -3257,14 +3738,14 @@ namespace HuahuaHelper
             hitIdx = -1;
             hitAdd = false;
             hitDel = false;
-            Rectangle addR = new Rectangle(8, this.Height - 34, (this.Width - 22) / 2, 26);
-            Rectangle delR = new Rectangle(addR.Right + 6, this.Height - 34, (this.Width - 22) / 2, 26);
+            Rectangle addR, delR;
+            GetFooterRects(out addR, out delR);
             if (addR.Contains(pt)) { hitAdd = true; return; }
             if (delR.Contains(pt)) { hitDel = true; return; }
 
-            if (pt.Y >= 24 && pt.Y < this.Height - 40)
+            if (pt.Y >= 34 && pt.Y < this.Height - 50)
             {
-                int idx = (pt.Y - 26 + _scrollY) / 30;
+                int idx = (pt.Y - 36 + _scrollY) / 34;
                 if (idx >= 0 && idx < Categories.Count) hitIdx = idx;
             }
         }
@@ -3280,51 +3761,58 @@ namespace HuahuaHelper
             Color lineCol = IsDarkTheme ? WarmTheme.HairlineDark : WarmTheme.HairlineLight;
             g.Clear(sbBg);
 
-            // 右侧 1px 发丝线
+            // 右侧 1px 发丝分割线
             using (Pen p = new Pen(lineCol, 1))
             {
                 g.DrawLine(p, this.Width - 1, 0, this.Width - 1, this.Height);
             }
 
-            // 分组微标
-            using (Font hf = WarmTheme.CreateFont(7.8F, FontStyle.Bold))
+            // 顶部分区微标
+            using (Font hf = WarmTheme.CreateFont(8F, FontStyle.Bold))
             {
                 Color hdrCol = IsDarkTheme ? WarmTheme.DarkTextMuted : WarmTheme.LightTextMuted;
-                TextRenderer.DrawText(g, "分类导览", hf, new Rectangle(12, 6, this.Width - 20, 18), hdrCol, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                string hdrTxt = (CurrentMode == "video") ? "视频分类" : "话术分类";
+                TextRenderer.DrawText(g, hdrTxt, hf, new Rectangle(14, 10, this.Width - 24, 20), hdrCol, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
             }
 
-            // 列表项区
-            int listBottom = this.Height - 40;
-            g.SetClip(new Rectangle(0, 24, this.Width - 1, Math.Max(10, listBottom - 24)));
+            // 分类列表区
+            int listBottom = this.Height - 50;
+            g.SetClip(new Rectangle(0, 34, this.Width - 1, Math.Max(10, listBottom - 34)));
 
-            using (Font fReg = WarmTheme.CreateFont(9F, FontStyle.Regular))
-            using (Font fBold = WarmTheme.CreateFont(9F, FontStyle.Bold))
+            using (Font fReg = WarmTheme.CreateFont(9.5F, FontStyle.Regular))
+            using (Font fBold = WarmTheme.CreateFont(9.5F, FontStyle.Bold))
             using (Font fBadge = WarmTheme.CreateFont(8F, FontStyle.Regular))
             {
                 for (int i = 0; i < Categories.Count; i++)
                 {
                     string cat = Categories[i];
-                    int y = 26 + i * 30 - _scrollY;
-                    if (y + 28 < 24 || y > listBottom) continue;
+                    int y = 36 + i * 34 - _scrollY;
+                    if (y + 32 < 34 || y > listBottom) continue;
 
                     bool isActive = (cat == ActiveCategory);
                     bool isHover = (i == _hoverIdx);
-                    Rectangle itemRect = new Rectangle(8, y, this.Width - 17, 26);
+                    Rectangle itemRect = new Rectangle(10, y, this.Width - 21, 30);
 
                     if (isActive)
                     {
-                        Color pillCol = IsDarkTheme ? WarmTheme.DarkRowSelected : Color.FromArgb(24, WarmTheme.Orange);
-                        if (WarmTheme.Current.IsPink && !IsDarkTheme) pillCol = Color.FromArgb(26, WarmTheme.Orange);
-                        using (GraphicsPath gp = GlassRenderer.CreateRoundedPath(itemRect, WarmTheme.RadiusControl))
+                        Color pillCol = IsDarkTheme ? WarmTheme.DarkRowSelected : WarmTheme.NavAccentSoft;
+                        using (GraphicsPath gp = GlassRenderer.CreateRoundedPath(itemRect, 8))
                         using (Brush b = new SolidBrush(pillCol))
                         {
                             g.FillPath(b, gp);
+                        }
+                        // 左侧 3px 钴蓝/强调色竖条指示器
+                        Rectangle barRect = new Rectangle(itemRect.X + 2, itemRect.Y + 6, 3, itemRect.Height - 12);
+                        using (GraphicsPath barPath = GlassRenderer.CreateRoundedPath(barRect, 2))
+                        using (Brush barBrush = new SolidBrush(WarmTheme.NavAccent))
+                        {
+                            g.FillPath(barBrush, barPath);
                         }
                     }
                     else if (isHover)
                     {
                         Color hCol = IsDarkTheme ? WarmTheme.GhostHoverDark : WarmTheme.GhostHoverLight;
-                        using (GraphicsPath gp = GlassRenderer.CreateRoundedPath(itemRect, WarmTheme.RadiusControl))
+                        using (GraphicsPath gp = GlassRenderer.CreateRoundedPath(itemRect, 8))
                         using (Brush b = new SolidBrush(hCol))
                         {
                             g.FillPath(b, gp);
@@ -3332,38 +3820,56 @@ namespace HuahuaHelper
                     }
 
                     Color txtCol = isActive
-                        ? WarmTheme.Orange
+                        ? WarmTheme.NavAccent
                         : (IsDarkTheme ? WarmTheme.DarkTextPrimary : WarmTheme.LightTextPrimary);
                     Font drawFont = isActive ? fBold : fReg;
 
                     int cnt = 0;
                     CategoryCounts.TryGetValue(cat, out cnt);
-                    Rectangle badgeRect = new Rectangle(itemRect.Right - 34, itemRect.Y, 28, itemRect.Height);
-                    Color badgeCol = isActive ? WarmTheme.Orange : (IsDarkTheme ? WarmTheme.DarkTextMuted : WarmTheme.LightTextMuted);
-                    TextRenderer.DrawText(g, cnt.ToString(), fBadge, badgeRect, badgeCol, TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+                    string cntStr = cnt.ToString();
+                    Size badgeSize = TextRenderer.MeasureText(cntStr, fBadge);
+                    int bw = Math.Max(22, badgeSize.Width + 10);
+                    Rectangle badgeRect = new Rectangle(itemRect.Right - bw - 6, itemRect.Y + 5, bw, itemRect.Height - 10);
 
-                    Rectangle labelRect = new Rectangle(itemRect.X + 8, itemRect.Y, Math.Max(20, itemRect.Width - 40), itemRect.Height);
+                    Color badgeBg = isActive
+                        ? WarmTheme.ApplyAlpha(WarmTheme.NavAccent, IsDarkTheme ? 0.25f : 0.14f)
+                        : (IsDarkTheme ? Color.FromArgb(24, 255, 255, 255) : Color.FromArgb(12, 15, 23, 42));
+                    Color badgeCol = isActive ? WarmTheme.NavAccent : (IsDarkTheme ? WarmTheme.DarkTextSecondary : WarmTheme.LightTextSecondary);
+                    using (GraphicsPath bp = GlassRenderer.CreateRoundedPath(badgeRect, 10))
+                    using (Brush bb = new SolidBrush(badgeBg))
+                    {
+                        g.FillPath(bb, bp);
+                    }
+                    TextRenderer.DrawText(g, cntStr, fBadge, badgeRect, badgeCol, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+
+                    Rectangle labelRect = new Rectangle(itemRect.X + 12, itemRect.Y, Math.Max(20, badgeRect.Left - itemRect.X - 16), itemRect.Height);
                     TextRenderer.DrawText(g, cat, drawFont, labelRect, txtCol, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
                 }
             }
             g.ResetClip();
 
-            // 底部发丝分隔与新建/删除按钮
+            // 底部发丝分隔与 [+ 新建分类] + [删除] 按钮
             using (Pen p = new Pen(lineCol, 1))
             {
-                g.DrawLine(p, 8, this.Height - 40, this.Width - 9, this.Height - 40);
+                g.DrawLine(p, 12, this.Height - 48, this.Width - 13, this.Height - 48);
             }
 
-            Rectangle addR = new Rectangle(8, this.Height - 34, (this.Width - 22) / 2, 26);
-            Rectangle delR = new Rectangle(addR.Right + 6, this.Height - 34, (this.Width - 22) / 2, 26);
+            Rectangle addR, delR;
+            GetFooterRects(out addR, out delR);
             Color iconCol = IsDarkTheme ? WarmTheme.DarkTextSecondary : WarmTheme.LightChipText;
 
-            GlassRenderer.DrawModernButtonSurface(g, addR, ButtonVariant.Ghost, WarmTheme.Orange, IsDarkTheme, _hoverAdd ? 1f : 0f, false, false, true, 6);
-            GlassRenderer.DrawVectorPlusIcon(g, addR, _hoverAdd ? WarmTheme.Orange : iconCol);
+            GlassRenderer.DrawModernButtonSurface(g, addR, ButtonVariant.Secondary, WarmTheme.Orange, IsDarkTheme, _hoverAdd ? 1f : 0f, false, false, true, 7);
+            Color addTxtCol = _hoverAdd ? WarmTheme.Orange : (IsDarkTheme ? WarmTheme.DarkTextPrimary : WarmTheme.LightTextPrimary);
+            GlassRenderer.DrawVectorPlusIcon(g, new Rectangle(addR.X + 10, addR.Y, 16, addR.Height), addTxtCol);
+            using (Font fBtn = WarmTheme.CreateFont(9F, FontStyle.Regular))
+            {
+                Rectangle txtR = new Rectangle(addR.X + 26, addR.Y, Math.Max(20, addR.Width - 32), addR.Height);
+                TextRenderer.DrawText(g, "新建分类", fBtn, txtR, addTxtCol, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            }
 
             Color delBg = Color.FromArgb(IsDarkTheme ? 48 : 26, WarmTheme.DestructiveRed);
-            GlassRenderer.DrawModernButtonSurface(g, delR, ButtonVariant.Ghost, WarmTheme.DestructiveRed, IsDarkTheme, _hoverDel ? 1f : 0f, false, false, true, 6, delBg);
-            GlassRenderer.DrawVectorMinusIcon(g, delR, _hoverDel ? WarmTheme.DestructiveRed : iconCol);
+            GlassRenderer.DrawModernButtonSurface(g, delR, ButtonVariant.Ghost, WarmTheme.DestructiveRed, IsDarkTheme, _hoverDel ? 1f : 0f, false, false, true, 7, delBg);
+            GlassRenderer.DrawVectorTrashIcon(g, delR, _hoverDel ? WarmTheme.DestructiveRed : iconCol);
         }
 
         protected override void WndProc(ref Message m)
@@ -3497,13 +4003,112 @@ namespace HuahuaHelper
                 }
             }
 
-            Color ringCol = WarmTheme.Current.IsPink
-                ? WarmTheme.Orange
-                : (IsDarkTheme ? WarmTheme.DarkDivider : WarmTheme.LightBorder);
-            float ringW = WarmTheme.Current.IsPink ? 1.8f : 1.0f;
-            using (Pen ringPen = new Pen(ringCol, ringW))
+            if (WarmTheme.Current.IsRedBlue)
             {
-                g.DrawEllipse(ringPen, r);
+                using (Pen pBlue = new Pen(WarmTheme.NavAccent, 1.8f))
+                using (Pen pRed = new Pen(WarmTheme.CtaAccent, 1.8f))
+                {
+                    g.DrawArc(pBlue, r, 90f, 180f);
+                    g.DrawArc(pRed, r, 270f, 180f);
+                }
+            }
+            else
+            {
+                Color ringCol = WarmTheme.Current.IsPink
+                    ? WarmTheme.Orange
+                    : (IsDarkTheme ? WarmTheme.DarkDivider : WarmTheme.LightBorder);
+                float ringW = WarmTheme.Current.IsPink ? 1.8f : 1.0f;
+                using (Pen ringPen = new Pen(ringCol, ringW))
+                {
+                    g.DrawEllipse(ringPen, r);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 顶栏实时窗口连接状态小胶囊（绿点提示已连接聊天框 / 灰蓝等待连接）
+    /// </summary>
+    public class LiveStatusPill : Control
+    {
+        public bool IsLinked { get; private set; }
+        public string StatusText { get; private set; }
+        public bool IsDarkTheme { get; set; }
+
+        public LiveStatusPill()
+        {
+            StatusText = "待连接窗口";
+            this.SetStyle(ControlStyles.AllPaintingInWmPaint |
+                          ControlStyles.OptimizedDoubleBuffer |
+                          ControlStyles.UserPaint |
+                          ControlStyles.SupportsTransparentBackColor |
+                          ControlStyles.ResizeRedraw, true);
+            this.BackColor = Color.Transparent;
+            this.Size = new Size(106, 22);
+        }
+
+        public void SetTargetStatus(bool linked, string shortTitle)
+        {
+            string nextTxt = linked
+                ? ("已连接 · " + (string.IsNullOrEmpty(shortTitle) ? "聊天窗" : shortTitle))
+                : "待连接窗口";
+            if (IsLinked == linked && StatusText == nextTxt) return;
+            IsLinked = linked;
+            StatusText = nextTxt;
+            using (Font f = WarmTheme.CreateFont(7.8F, FontStyle.Regular))
+            {
+                Size sz = TextRenderer.MeasureText(StatusText, f);
+                this.Width = Math.Max(82, Math.Min(136, sz.Width + 26));
+            }
+            this.Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+
+            Rectangle r = new Rectangle(0, 1, this.Width - 1, this.Height - 3);
+            Color bgCol;
+            Color bdrCol;
+            Color dotCol;
+            Color txtCol;
+
+            if (IsLinked)
+            {
+                bgCol = IsDarkTheme ? Color.FromArgb(22, 101, 52) : Color.FromArgb(220, 252, 231);
+                bdrCol = IsDarkTheme ? Color.FromArgb(34, 197, 94) : Color.FromArgb(187, 247, 208);
+                dotCol = IsDarkTheme ? Color.FromArgb(74, 222, 128) : Color.FromArgb(22, 163, 74);
+                txtCol = IsDarkTheme ? Color.FromArgb(187, 247, 208) : Color.FromArgb(21, 128, 61);
+            }
+            else
+            {
+                bgCol = IsDarkTheme ? Color.FromArgb(32, 38, 52) : Color.FromArgb(241, 245, 249);
+                bdrCol = IsDarkTheme ? Color.FromArgb(51, 65, 85) : Color.FromArgb(226, 232, 240);
+                dotCol = IsDarkTheme ? Color.FromArgb(148, 163, 184) : Color.FromArgb(148, 163, 184);
+                txtCol = IsDarkTheme ? WarmTheme.DarkTextSecondary : WarmTheme.LightTextSecondary;
+            }
+
+            using (GraphicsPath gp = GlassRenderer.CreateRoundedPath(r, r.Height / 2))
+            using (Brush bb = new SolidBrush(bgCol))
+            using (Pen bp = new Pen(bdrCol, 1))
+            {
+                g.FillPath(bb, gp);
+                g.DrawPath(bp, gp);
+            }
+
+            using (Brush db = new SolidBrush(dotCol))
+            {
+                g.FillEllipse(db, r.X + 8, r.Y + (r.Height - 6) / 2f, 6, 6);
+            }
+
+            using (Font f = WarmTheme.CreateFont(7.8F, FontStyle.Regular))
+            {
+                Rectangle tr = new Rectangle(r.X + 18, r.Y, Math.Max(20, r.Width - 24), r.Height);
+                TextRenderer.DrawText(g, StatusText, f, tr, txtCol,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
             }
         }
     }
@@ -3790,12 +4395,43 @@ namespace HuahuaHelper
         private const int WM_NCCALCSIZE = 0x0083;
         private const int WM_NCPAINT = 0x0085;
         private const int WM_NCACTIVATE = 0x0086;
+        private const int WM_ERASEBKGND = 0x0014;
+        private const int WM_SYSCOMMAND = 0x0112;
+        private const int SC_MINIMIZE = 0xF020;
+        private const int SC_MAXIMIZE = 0xF030;
+        private const int SC_RESTORE = 0xF120;
+        private const int WM_SIZE = 0x0005;
+        private const int SIZE_RESTORED = 0;
+        private const int SIZE_MINIMIZED = 1;
+        private const int SIZE_MAXIMIZED = 2;
+        private const int WM_ENTERSIZEMOVE = 0x0231;
+        private const int WM_EXITSIZEMOVE = 0x0232;
+        private const int WM_WINDOWPOSCHANGING = 0x0046;
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_NOMOVE = 0x0002;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct WINDOWPOS
+        {
+            public IntPtr hwnd;
+            public IntPtr hwndInsertAfter;
+            public int x, y, cx, cy;
+            public uint flags;
+        }
+
+        private Rectangle _lockedNormalBounds = Rectangle.Empty;
+        private FormWindowState _prevWindowState = FormWindowState.Normal;
+        private bool _inSizeMove = false;
+        private bool _restoringExactBounds = false;
 
         [DllImport("user32.dll")]
         private static extern bool IsZoomed(IntPtr hWnd);
 
         [DllImport("user32.dll")]
         private static extern bool IsIconic(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool RedrawWindow(IntPtr hWnd, IntPtr lprcUpdate, IntPtr hrgnUpdate, uint flags);
 
         [StructLayout(LayoutKind.Sequential)]
         private struct RECT
@@ -3820,6 +4456,7 @@ namespace HuahuaHelper
         private GlassTopBarPanel _topBar;
         private CircleAvatarControl _picAvatar;
         private Label _lblLogo;
+        private LiveStatusPill _livePill;
         private ModernButton _btnSidebar;
         private ModernButton _btnPin;
         private ModernButton _btnSettings;
@@ -3827,6 +4464,7 @@ namespace HuahuaHelper
         private ModernButton _btnWinMax;
         private ModernButton _btnWinClose;
         private ModernButton _btnAddPhrase;
+        private SegmentedControl _topModeSeg;
         private Panel _searchWrap;
         private TextBox _searchBox;
         private bool _searchFocused = false;
@@ -3834,9 +4472,13 @@ namespace HuahuaHelper
         private ModeSwitchBar _modeBar;
         private SidebarCategoryPanel _sidebarPanel;
         private CustomCategoryBar _categoryBar;
+        private ResizePassPanel _feedHeader;
+        private Label _lblFeedTitle;
+        private Label _lblFeedCount;
         private MiniPhraseListView _phraseList;
         private Panel _statusBar;
         private Label _lblTarget;
+        private Label _lblShortcutHint;
         private int _compactSavedWidth = 336;
         private bool _sidebarManualHidden = false;
         private bool _sidebarExpanded = false;
@@ -3869,13 +4511,47 @@ namespace HuahuaHelper
             InitializeUi();
             LoadData();
             RestoreWindowBounds();
+            UpdateResponsiveLayout(true);
             ApplySettings();
             RefreshCategoryViews();
             RefreshList();
             StartTracking();
 
-            this.ResizeEnd += (s, e) => SaveWindowBounds();
+            this.ResizeEnd += (s, e) =>
+            {
+                if (this.WindowState == FormWindowState.Normal && !IsIconic(this.Handle) && !IsZoomed(this.Handle))
+                    _lockedNormalBounds = this.Bounds;
+                SaveWindowBounds();
+            };
             this.FormClosing += (s, e) => SaveWindowBounds();
+        }
+
+        protected override Size SizeFromClientSize(Size clientSize)
+        {
+            // 禁止 WinForms 因 WS_THICKFRAME 叠加系统非客户区默认边框厚度（彻底消除每次还原膨胀 16px 缺陷）
+            return clientSize;
+        }
+
+        private bool _forceNormalLock = false;
+
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+        {
+            if (_forceNormalLock && !_lockedNormalBounds.IsEmpty && !_inSizeMove &&
+                this.IsHandleCreated && !IsIconic(this.Handle) && !IsZoomed(this.Handle))
+            {
+                x = _lockedNormalBounds.X;
+                y = _lockedNormalBounds.Y;
+                width = _lockedNormalBounds.Width;
+                height = _lockedNormalBounds.Height;
+            }
+            base.SetBoundsCore(x, y, width, height, specified);
+            if (!_forceNormalLock && !_restoringExactBounds && this.WindowState == FormWindowState.Normal &&
+                (!this.IsHandleCreated || (!IsIconic(this.Handle) && !IsZoomed(this.Handle))) &&
+                width >= this.MinimumSize.Width && height >= this.MinimumSize.Height &&
+                _prevWindowState == FormWindowState.Normal)
+            {
+                _lockedNormalBounds = new Rectangle(this.Left, this.Top, this.Width, this.Height);
+            }
         }
 
         protected override CreateParams CreateParams
@@ -3888,12 +4564,59 @@ namespace HuahuaHelper
                 cp.Style |= 0x00010000; // WS_MAXIMIZEBOX
                 cp.Style |= 0x00040000; // WS_THICKFRAME (无此样式时 DefWindowProc 会拒绝边缘拖拽缩放)
                 cp.Style |= 0x00080000; // WS_SYSMENU
+                cp.Style |= 0x02000000; // WS_CLIPCHILDREN
                 return cp;
             }
         }
 
         protected override void WndProc(ref Message m)
         {
+            if (m.Msg == WM_ENTERSIZEMOVE)
+            {
+                _inSizeMove = true;
+                _forceNormalLock = false;
+            }
+            else if (m.Msg == WM_EXITSIZEMOVE)
+            {
+                _inSizeMove = false;
+                if (this.WindowState == FormWindowState.Normal && !IsIconic(this.Handle) && !IsZoomed(this.Handle))
+                {
+                    _lockedNormalBounds = this.Bounds;
+                }
+            }
+            else if (m.Msg == WM_SYSCOMMAND)
+            {
+                int cmd = m.WParam.ToInt32() & 0xFFF0;
+                if ((cmd == SC_MINIMIZE || cmd == SC_MAXIMIZE) &&
+                    this.WindowState == FormWindowState.Normal &&
+                    !IsIconic(this.Handle) && !IsZoomed(this.Handle))
+                {
+                    _lockedNormalBounds = this.Bounds;
+                }
+            }
+            else if (m.Msg == WM_WINDOWPOSCHANGING && _prevWindowState == FormWindowState.Minimized && !_lockedNormalBounds.IsEmpty && !IsZoomed(this.Handle))
+            {
+                WINDOWPOS wp = (WINDOWPOS)Marshal.PtrToStructure(m.LParam, typeof(WINDOWPOS));
+                if ((wp.flags & SWP_NOSIZE) == 0 && wp.cx > 220 && wp.cy > 100)
+                {
+                    if ((wp.flags & SWP_NOMOVE) == 0)
+                    {
+                        wp.x = _lockedNormalBounds.X;
+                        wp.y = _lockedNormalBounds.Y;
+                    }
+                    wp.cx = _lockedNormalBounds.Width;
+                    wp.cy = _lockedNormalBounds.Height;
+                    Marshal.StructureToPtr(wp, m.LParam, false);
+                }
+            }
+
+            if (m.Msg == WM_ERASEBKGND)
+            {
+                // 主窗体完全被双缓冲子面板覆盖，跳过背景擦除彻底消除黑白闪帧
+                m.Result = (IntPtr)1;
+                return;
+            }
+
             if (m.Msg == WM_NCACTIVATE)
             {
                 // 失焦/激活时不交由 DefWindowProc 重绘经典非客户区标题栏与三键，防止遮挡自绘顶栏按钮
@@ -3929,6 +4652,56 @@ namespace HuahuaHelper
             }
 
             base.WndProc(ref m);
+
+            if (m.Msg == WM_SIZE)
+            {
+                int sizeType = m.WParam.ToInt32();
+                if (sizeType == SIZE_MINIMIZED)
+                {
+                    _prevWindowState = FormWindowState.Minimized;
+                }
+                else if (sizeType == SIZE_MAXIMIZED)
+                {
+                    _prevWindowState = FormWindowState.Maximized;
+                }
+                else if (sizeType == SIZE_RESTORED)
+                {
+                    if (_prevWindowState != FormWindowState.Normal && !_lockedNormalBounds.IsEmpty && !_restoringExactBounds)
+                    {
+                        Rectangle exact = _lockedNormalBounds;
+                        _prevWindowState = FormWindowState.Normal;
+                        _forceNormalLock = true;
+                        if (this.Bounds != exact)
+                        {
+                            _restoringExactBounds = true;
+                            try { this.Bounds = exact; }
+                            finally { _restoringExactBounds = false; }
+                        }
+                        RedrawWindow(this.Handle, IntPtr.Zero, IntPtr.Zero, 0x0100 | 0x0080);
+                        if (this.IsHandleCreated && !this.IsDisposed)
+                        {
+                            this.BeginInvoke((Action)(() =>
+                            {
+                                _forceNormalLock = false;
+                                if (!this.IsDisposed && this.WindowState == FormWindowState.Normal && !_inSizeMove && this.Bounds != exact)
+                                {
+                                    _restoringExactBounds = true;
+                                    try { this.Bounds = exact; }
+                                    finally { _restoringExactBounds = false; }
+                                }
+                            }));
+                        }
+                        else
+                        {
+                            _forceNormalLock = false;
+                        }
+                    }
+                    else
+                    {
+                        _prevWindowState = FormWindowState.Normal;
+                    }
+                }
+            }
             if (m.Msg == WM_NCHITTEST && this.WindowState == FormWindowState.Normal)
             {
                 int sx = unchecked((short)(long)m.LParam);
@@ -4032,20 +4805,34 @@ namespace HuahuaHelper
         {
             this.MaximizedBounds = Screen.FromHandle(this.Handle).WorkingArea;
             if (this.WindowState == FormWindowState.Maximized)
+            {
                 this.WindowState = FormWindowState.Normal;
+                if (!_lockedNormalBounds.IsEmpty && this.Bounds != _lockedNormalBounds)
+                {
+                    _restoringExactBounds = true;
+                    try { this.Bounds = _lockedNormalBounds; }
+                    finally { _restoringExactBounds = false; }
+                }
+            }
             else
+            {
+                if (this.WindowState == FormWindowState.Normal && !IsIconic(this.Handle) && !IsZoomed(this.Handle))
+                    _lockedNormalBounds = this.Bounds;
                 this.WindowState = FormWindowState.Maximized;
+            }
             UpdateWindowChromeButtons();
         }
 
         private void ToggleTopMostState()
         {
             this.TopMost = !this.TopMost;
-            UpdatePinButtonAppearance();
+            UpdatePinButtonAppearance(true);
+            UpdateResponsiveLayout();
         }
 
         private void ToggleSidebarLayout()
         {
+            _forceNormalLock = false;
             if (this.WindowState == FormWindowState.Maximized)
             {
                 _sidebarManualHidden = !_sidebarManualHidden;
@@ -4056,11 +4843,11 @@ namespace HuahuaHelper
             if (!_sidebarExpanded)
             {
                 _sidebarManualHidden = false;
-                if (this.Width < 460)
+                if (this.Width < 500)
                 {
                     _compactSavedWidth = this.Width;
                     Rectangle wa = Screen.FromHandle(this.Handle).WorkingArea;
-                    int targetW = Math.Min(500, wa.Width - 20);
+                    int targetW = Math.Min(720, wa.Width - 20);
                     int rightEdge = this.Right;
                     int newLeft = Math.Max(wa.Left, Math.Min(this.Left, rightEdge - targetW));
                     if (newLeft + targetW > wa.Right) newLeft = Math.Max(wa.Left, wa.Right - targetW);
@@ -4073,7 +4860,7 @@ namespace HuahuaHelper
             }
             else
             {
-                if (this.Width >= 460 && _compactSavedWidth < 460)
+                if (this.Width >= 500 && _compactSavedWidth < 500)
                 {
                     Rectangle wa = Screen.FromHandle(this.Handle).WorkingArea;
                     int targetW = Math.Max(this.MinimumSize.Width, _compactSavedWidth);
@@ -4086,6 +4873,8 @@ namespace HuahuaHelper
                     UpdateResponsiveLayout();
                 }
             }
+            if (this.WindowState == FormWindowState.Normal && !IsIconic(this.Handle) && !IsZoomed(this.Handle))
+                _lockedNormalBounds = this.Bounds;
             SaveWindowBounds();
         }
 
@@ -4093,6 +4882,7 @@ namespace HuahuaHelper
         {
             if (_currentMode == mode) return;
             _modeBar.ActiveMode = mode;
+            if (_topModeSeg != null) _topModeSeg.SelectedIndex = (mode == "video") ? 1 : 0;
             ApplyModeChange(mode);
         }
 
@@ -4100,16 +4890,7 @@ namespace HuahuaHelper
         {
             _currentMode = mode;
             _phraseList.CurrentMode = mode;
-            if (mode == "video")
-            {
-                _btnAddPhrase.Text = "视频";
-                _btnAddPhrase.Width = 64;
-            }
-            else
-            {
-                _btnAddPhrase.Text = "词条";
-                _btnAddPhrase.Width = 64;
-            }
+            if (_sidebarPanel != null) _sidebarPanel.CurrentMode = mode;
             UpdateResponsiveLayout();
             RefreshCategoryViews();
             RefreshList();
@@ -4524,6 +5305,27 @@ namespace HuahuaHelper
         {
             if (_data == null || _data.Settings == null) return;
 
+            Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+            if (_data.Settings.UiLayoutVersion < 3)
+            {
+                int defW = Math.Min(1020, Math.Max(680, wa.Width - 40));
+                int defH = Math.Min(700, Math.Max(480, wa.Height - 40));
+                this.Size = new Size(defW, defH);
+                this.Location = new Point(wa.Left + (wa.Width - defW) / 2, wa.Top + (wa.Height - defH) / 2);
+                _data.Settings.ColorScheme = "orange";
+                _data.Settings.ThemeType = "white";
+                WarmTheme.SetScheme("orange");
+                _data.Settings.WindowWidth = defW;
+                _data.Settings.WindowHeight = defH;
+                _data.Settings.WindowX = this.Left;
+                _data.Settings.WindowY = this.Top;
+                _data.Settings.HasWindowPos = true;
+                _data.Settings.UiLayoutVersion = 3;
+                _lockedNormalBounds = this.Bounds;
+                SaveData();
+                return;
+            }
+
             int w = _data.Settings.WindowWidth;
             int h = _data.Settings.WindowHeight;
             if (w >= this.MinimumSize.Width && h >= this.MinimumSize.Height)
@@ -4548,13 +5350,28 @@ namespace HuahuaHelper
                     this.Location = new Point(_data.Settings.WindowX, _data.Settings.WindowY);
                 }
             }
+            _lockedNormalBounds = this.Bounds;
         }
 
         private void SaveWindowBounds()
         {
             if (_data == null || _data.Settings == null) return;
+            if (_inSizeMove || _restoringExactBounds) return;
 
-            Rectangle bounds = (this.WindowState == FormWindowState.Normal) ? this.Bounds : this.RestoreBounds;
+            Rectangle bounds;
+            if (this.WindowState == FormWindowState.Normal && !IsIconic(this.Handle) && !IsZoomed(this.Handle))
+            {
+                bounds = this.Bounds;
+                _lockedNormalBounds = bounds;
+            }
+            else if (!_lockedNormalBounds.IsEmpty)
+            {
+                bounds = _lockedNormalBounds;
+            }
+            else
+            {
+                return;
+            }
             if (bounds.Width >= this.MinimumSize.Width && bounds.Height >= this.MinimumSize.Height)
             {
                 bool changed = (_data.Settings.WindowWidth != bounds.Width ||
@@ -4574,70 +5391,221 @@ namespace HuahuaHelper
             }
         }
 
-        private void UpdatePinButtonAppearance()
+        private void UpdatePinButtonAppearance(bool force = false)
         {
             if (_btnPin == null) return;
             bool isDark = IsDarkModeActive();
-            _btnPin.IsDarkTheme = isDark;
-            _btnPin.TextColor = this.TopMost
+            bool wideMode = this.ClientSize.Width >= 680;
+            string newText = wideMode ? (this.TopMost ? "已置顶" : "置顶") : "";
+            Color newTxtCol = this.TopMost
                 ? WarmTheme.Orange
                 : (isDark ? WarmTheme.DarkTextSecondary : WarmTheme.LightTextSecondary);
-            _btnPin.CustomHoverBg = this.TopMost
-                ? WarmTheme.ApplyAlpha(WarmTheme.Orange, isDark ? 0.22f : 0.12f)
+            ButtonVariant newVar = wideMode ? ButtonVariant.Secondary : ButtonVariant.Ghost;
+            int newRad = wideMode ? 14 : 6;
+            Color? newHover = this.TopMost
+                ? WarmTheme.ApplyAlpha(WarmTheme.Orange, isDark ? 0.22f : 0.14f)
                 : (Color?)null;
+
+            if (!force && _btnPin.IsDarkTheme == isDark && _btnPin.Text == newText && _btnPin.TextColor == newTxtCol &&
+                _btnPin.Variant == newVar && _btnPin.CornerRadius == newRad && _btnPin.CustomHoverBg == newHover)
+                return;
+
+            _btnPin.IsDarkTheme = isDark;
+            _btnPin.Text = newText;
+            _btnPin.TextColor = newTxtCol;
+            _btnPin.Variant = newVar;
+            _btnPin.CornerRadius = newRad;
+            _btnPin.CustomHoverBg = newHover;
             _btnPin.Invalidate();
         }
 
+        private bool _lastWinMaxState = false;
         private void UpdateWindowChromeButtons()
         {
             if (_btnWinMax == null) return;
             bool isMax = (this.WindowState == FormWindowState.Maximized);
+            if (_lastWinMaxState == isMax && _btnWinMax.IconPainter != null) return;
+            _lastWinMaxState = isMax;
             _btnWinMax.IconPainter = (g, r, col) => GlassRenderer.DrawVectorWinMaximizeIcon(g, r, col, isMax);
             _btnWinMax.Invalidate();
         }
 
-        private void UpdateResponsiveLayout()
+        private int _lastLayoutW = -1;
+        private bool _lastLayoutWide = false;
+        private bool _lastLayoutSidebar = false;
+        private string _lastLayoutMode = "";
+        private bool _lastLayoutTopMost = true;
+
+        private void UpdateResponsiveLayout(bool force = false)
         {
+            if (this.WindowState == FormWindowState.Minimized || (this.IsHandleCreated && IsIconic(this.Handle))) return;
             int w = this.ClientSize.Width;
             if (w <= 0) return;
 
-            bool showSidebar = (w >= 460 && !_sidebarManualHidden);
-            _sidebarExpanded = showSidebar;
-            _sidebarPanel.Visible = showSidebar;
-            _categoryBar.Visible = !showSidebar;
+            bool wideDesktop = (w >= 680);
+            bool showSidebar = (w >= 500 && !_sidebarManualHidden);
 
-            // 第一行：右上角 Windows 控制三键 [—] [□] [×] + 分割 + [侧栏] [置顶] [设置]
-            int btnY = 6;
-            _btnWinClose.Location = new Point(w - 32, btnY);
-            _btnWinMax.Location = new Point(_btnWinClose.Left - 26, btnY);
-            _btnWinMin.Location = new Point(_btnWinMax.Left - 26, btnY);
+            if (!force && w == _lastLayoutW && wideDesktop == _lastLayoutWide && showSidebar == _lastLayoutSidebar &&
+                _currentMode == _lastLayoutMode && this.TopMost == _lastLayoutTopMost)
+            {
+                return;
+            }
+            _lastLayoutW = w;
+            _lastLayoutWide = wideDesktop;
+            _lastLayoutSidebar = showSidebar;
+            _lastLayoutMode = _currentMode;
+            _lastLayoutTopMost = this.TopMost;
 
-            int rightToolX = _btnWinMin.Left - 10;
-            _btnSettings.Location = new Point(rightToolX - 26, btnY);
-            _btnPin.Location = new Point(_btnSettings.Left - 26, btnY);
-            _btnSidebar.Location = new Point(_btnPin.Left - 26, btnY);
+            this.SuspendLayout();
+            try
+            {
+                _sidebarExpanded = showSidebar;
+                // 直接赋值 Visible（WinForms setter 内部自带 STATE_VISIBLE 判重，避免 Form.Show 前 getter 恒为 false 导致漏设）
+                _sidebarPanel.Visible = showSidebar;
+                _categoryBar.Visible = !showSidebar;
 
-            // 第二行：搜索框 + 主操作按钮 [+ 词条 / 视频]
-            _btnAddPhrase.Location = new Point(w - _btnAddPhrase.Width - 10, 38);
-            _searchWrap.Location = new Point(10, 37);
-            _searchWrap.Size = new Size(Math.Max(90, _btnAddPhrase.Left - 16), 32);
-            _searchBox.Width = Math.Max(40, _searchWrap.Width - 36);
+                if (wideDesktop)
+                {
+                    // 一体化单行磨砂顶栏 (52px)
+                    _topBar.Height = 52;
+                    _modeBar.Visible = false;
+                    _topModeSeg.Visible = true;
+                    _feedHeader.Visible = true;
 
-            _topBar.Invalidate();
-            _phraseList.Invalidate();
+                    // 左侧：红蓝双环头像 + 标题 + 实时连接胶囊 + 侧边栏切换图标
+                    _picAvatar.Size = new Size(26, 26);
+                    _picAvatar.Location = new Point(14, 13);
+                    _lblLogo.Location = new Point(46, 16);
+                    bool showPill = (_livePill != null && w >= 860);
+                    if (_livePill != null)
+                    {
+                        _livePill.Visible = showPill;
+                        if (showPill)
+                        {
+                            _livePill.Location = new Point(_lblLogo.Right + 8, 15);
+                        }
+                    }
+                    int leftAnchor = showPill ? _livePill.Right : _lblLogo.Right;
+                    _btnSidebar.Location = new Point(leftAnchor + 8, 13);
+                    _btnSidebar.Size = new Size(26, 26);
+
+                    // 右侧：Windows 控制三键 + 分割线 + 设置 + 置顶胶囊
+                    int winY = 13;
+                    _btnWinClose.Location = new Point(w - 34, winY);
+                    _btnWinMax.Location = new Point(_btnWinClose.Left - 28, winY);
+                    _btnWinMin.Location = new Point(_btnWinMax.Left - 28, winY);
+
+                    _btnSettings.Location = new Point(_btnWinMin.Left - 38, winY);
+                    _btnSettings.Size = new Size(26, 26);
+
+                    _btnPin.Size = new Size(this.TopMost ? 82 : 68, 28);
+                    _btnPin.Location = new Point(_btnSettings.Left - _btnPin.Width - 8, 12);
+
+                    // 中央：iOS 分段控制器 (文本|视频) + 胶囊搜索栏 (Ctrl+F)
+                    int centerLeft = Math.Max(_btnSidebar.Right + 12, 152);
+                    int centerRight = _btnPin.Left - 12;
+                    int segW = (centerRight - centerLeft >= 300) ? 144 : 134;
+                    _topModeSeg.Size = new Size(segW, 30);
+                    _topModeSeg.Location = new Point(centerLeft, 11);
+
+                    int searchLeft = _topModeSeg.Right + 10;
+                    int searchW = Math.Max(110, Math.Min(300, centerRight - searchLeft));
+                    _searchWrap.Location = new Point(searchLeft, 10);
+                    _searchWrap.Size = new Size(searchW, 32);
+                    _searchBox.Location = new Point(30, 8);
+                    int kbdReserve = (searchW >= 200) ? 54 : 12;
+                    _searchBox.Width = Math.Max(60, searchW - 32 - kbdReserve);
+
+                    // 主信息流顶部 Header 内的主按钮：[+ 新建话术] / [+ 新建视频]
+                    int feedW = Math.Max(220, w - (showSidebar ? _sidebarPanel.Width : 0));
+                    if (_btnAddPhrase.Parent != _feedHeader)
+                    {
+                        _topBar.Controls.Remove(_btnAddPhrase);
+                        _feedHeader.Controls.Add(_btnAddPhrase);
+                    }
+                    _btnAddPhrase.Text = (_currentMode == "video") ? "新建视频" : "新建话术";
+                    _btnAddPhrase.Size = new Size(98, 32);
+                    _btnAddPhrase.CornerRadius = 9;
+                    _btnAddPhrase.Location = new Point(feedW - _btnAddPhrase.Width - 20, 10);
+                    _btnAddPhrase.BringToFront();
+                    if (_lblFeedTitle != null && _lblFeedCount != null)
+                    {
+                        _lblFeedTitle.Location = new Point(20, 14);
+                        _lblFeedCount.Location = new Point(_lblFeedTitle.Right + 8, 17);
+                    }
+                }
+                else
+                {
+                    // 窄屏挂窗兼容双行顶栏
+                    _topBar.Height = 74;
+                    _modeBar.Visible = true;
+                    _topModeSeg.Visible = false;
+                    _feedHeader.Visible = false;
+                    if (_livePill != null) _livePill.Visible = false;
+
+                _picAvatar.Size = new Size(22, 22);
+                _picAvatar.Location = new Point(12, 8);
+                _lblLogo.Location = new Point(38, 9);
+
+                int btnY = 6;
+                _btnWinClose.Location = new Point(w - 32, btnY);
+                _btnWinMax.Location = new Point(_btnWinClose.Left - 26, btnY);
+                _btnWinMin.Location = new Point(_btnWinMax.Left - 26, btnY);
+
+                int rightToolX = _btnWinMin.Left - 10;
+                _btnSettings.Location = new Point(rightToolX - 26, btnY);
+                _btnPin.Size = new Size(26, 26);
+                _btnPin.Location = new Point(_btnSettings.Left - 26, btnY);
+                _btnSidebar.Location = new Point(_btnPin.Left - 26, btnY);
+
+                if (_btnAddPhrase.Parent != _topBar)
+                {
+                    _feedHeader.Controls.Remove(_btnAddPhrase);
+                    _topBar.Controls.Add(_btnAddPhrase);
+                }
+                _btnAddPhrase.Text = (_currentMode == "video") ? "视频" : "词条";
+                _btnAddPhrase.Size = new Size(64, 30);
+                _btnAddPhrase.CornerRadius = WarmTheme.RadiusControl;
+                _btnAddPhrase.Location = new Point(w - _btnAddPhrase.Width - 10, 38);
+
+                _searchWrap.Location = new Point(10, 37);
+                _searchWrap.Size = new Size(Math.Max(90, _btnAddPhrase.Left - 16), 32);
+                _searchBox.Location = new Point(28, 7);
+                _searchBox.Width = Math.Max(40, _searchWrap.Width - 36);
+            }
+
+            UpdatePinButtonAppearance(false);
+            if (_lblShortcutHint != null)
+            {
+                _lblShortcutHint.Visible = (w >= 620);
+            }
+            if (_searchBox != null)
+            {
+                bool isDark = IsDarkModeActive();
+                _searchBox.BackColor = isDark
+                    ? WarmTheme.DarkSecondaryBtnBg
+                    : ((w >= 680) ? WarmTheme.LightPaperBg : WarmTheme.LightSearchBg);
+            }
+            }
+            finally
+            {
+                this.ResumeLayout(true);
+            }
         }
 
         private void InitializeUi()
         {
             this.Text = "客服花花";
             this.FormBorderStyle = FormBorderStyle.None;
-            this.SetStyle(ControlStyles.ResizeRedraw, true);
-            this.Size = new Size(336, 680);
-            this.MinimumSize = new Size(292, 420);
+            this.SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
+            this.DoubleBuffered = true;
+            this.Size = new Size(1020, 700);
+            this.MinimumSize = new Size(310, 440);
             this.StartPosition = FormStartPosition.Manual;
 
             Rectangle workArea = Screen.PrimaryScreen.WorkingArea;
-            this.Location = new Point(workArea.Right - 350, (workArea.Height - 680) / 2);
+            this.Location = new Point(workArea.Left + Math.Max(0, (workArea.Width - 1020) / 2),
+                                      workArea.Top + Math.Max(0, (workArea.Height - 700) / 2));
             this.TopMost = true;
             this.BackColor = WarmTheme.LightPaperBg;
             this.Font = WarmTheme.CreateFont(9.5F, FontStyle.Regular);
@@ -4648,23 +5616,23 @@ namespace HuahuaHelper
                 try { this.Icon = new Icon(_iconPath); } catch { }
             }
 
-            // 1. 一体化无边框融合顶栏（上行标题工具栏 + 下行搜索主按钮，总高 74px）
+            // 1. 一体化无边框融合顶栏（桌面单行 52px / 窄屏自动折叠 74px）
             _topBar = new GlassTopBarPanel
             {
                 Dock = DockStyle.Top,
-                Height = 74,
+                Height = 52,
                 Padding = new Padding(10, 6, 10, 4)
             };
             _topBar.Paint += (s, e) =>
             {
-                // 绘制全局工具按钮与 Windows 控制三键之间的 1px 细腻分割线
                 if (_btnWinMin == null) return;
                 bool isDark = IsDarkModeActive();
                 Color lineCol = isDark ? WarmTheme.HairlineDark : WarmTheme.HairlineLight;
-                int divX = _btnWinMin.Left - 5;
+                int divX = _btnWinMin.Left - 8;
+                int topY = (_topBar.Height <= 58) ? 17 : 11;
                 using (Pen p = new Pen(lineCol, 1))
                 {
-                    e.Graphics.DrawLine(p, divX, 12, divX, 26);
+                    e.Graphics.DrawLine(p, divX, topY, divX, topY + 16);
                 }
             };
 
@@ -4688,6 +5656,15 @@ namespace HuahuaHelper
                 Padding = new Padding(0),
                 Margin = new Padding(0),
                 AutoSize = true
+            };
+
+            _livePill = new LiveStatusPill
+            {
+                Location = new Point(108, 15)
+            };
+            _livePill.SizeChanged += (s, e) =>
+            {
+                if (_livePill.Visible) UpdateResponsiveLayout(true);
             };
 
             BeginDragWindow(_topBar);
@@ -4730,7 +5707,12 @@ namespace HuahuaHelper
                 TabStop = false
             };
             tip.SetToolTip(_btnWinMin, "最小化");
-            _btnWinMin.Click += (s, e) => this.WindowState = FormWindowState.Minimized;
+            _btnWinMin.Click += (s, e) =>
+            {
+                if (this.WindowState == FormWindowState.Normal && !IsIconic(this.Handle) && !IsZoomed(this.Handle))
+                    _lockedNormalBounds = this.Bounds;
+                this.WindowState = FormWindowState.Minimized;
+            };
 
             // 全局高频工具按钮（带快捷键提示）
             _btnSettings = new ModernButton
@@ -4773,7 +5755,7 @@ namespace HuahuaHelper
                 Size = new Size(64, 30),
                 Font = WarmTheme.CreateFont(9F, FontStyle.Bold),
                 Variant = ButtonVariant.Primary,
-                AccentColor = WarmTheme.Orange,
+                AccentColor = WarmTheme.CtaAccent,
                 CornerRadius = WarmTheme.RadiusControl,
                 IconSize = 12,
                 IconTextGap = 4,
@@ -4782,8 +5764,25 @@ namespace HuahuaHelper
             tip.SetToolTip(_btnAddPhrase, "新建条目  Ctrl+N");
             _btnAddPhrase.Click += (s, e) => ShowAddOrEditDialog(null);
 
-            // 第二行：Raycast 风格圆角搜索框（7px 圆角 + 1px 发丝框 + 3px 外发光焦点环）
-            _searchWrap = new Panel
+            // 顶部一体分段控制器（文本 | 视频）
+            _topModeSeg = new SegmentedControl
+            {
+                Size = new Size(144, 30),
+                Items = new string[] { "文本", "视频" },
+                IconPainters = new Action<Graphics, Rectangle, Color>[]
+                {
+                    GlassRenderer.DrawVectorDocIcon,
+                    GlassRenderer.DrawVectorVideoIcon
+                }
+            };
+            _topModeSeg.SelectedIndexChanged += (s, e) =>
+            {
+                string m = (_topModeSeg.SelectedIndex == 1) ? "video" : "text";
+                if (_currentMode != m) SwitchMode(m);
+            };
+
+            // 胶囊搜索框（14px 胶囊圆角 + 1px 发丝框 + 3px 外发光焦点环）
+            _searchWrap = new ResizePassPanel
             {
                 Location = new Point(10, 37),
                 Size = new Size(210, 32),
@@ -4795,30 +5794,50 @@ namespace HuahuaHelper
                 Graphics g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 bool isDark = IsDarkModeActive();
-                Color bgCol = isDark ? WarmTheme.DarkSecondaryBtnBg : WarmTheme.LightCardBg;
+                Color bgCol = isDark ? WarmTheme.DarkSecondaryBtnBg : WarmTheme.LightSearchBg;
+                if (this.ClientSize.Width >= 680 && !isDark) bgCol = WarmTheme.LightPaperBg;
                 Color iconCol = isDark ? WarmTheme.DarkTextMuted : WarmTheme.LightTextMuted;
                 Color bdrCol = _searchFocused
                     ? WarmTheme.Orange
                     : (isDark ? WarmTheme.TopHighlightDark : WarmTheme.BorderSecondaryLight);
 
+                int pillRadius = (this.ClientSize.Width >= 680) ? 14 : WarmTheme.RadiusControl;
                 Rectangle boxRect = new Rectangle(2, 2, Math.Max(4, _searchWrap.Width - 4), Math.Max(4, _searchWrap.Height - 4));
                 if (_searchFocused)
                 {
                     Rectangle ringRect = new Rectangle(boxRect.X - 2, boxRect.Y - 2, boxRect.Width + 4, boxRect.Height + 4);
-                    using (GraphicsPath fPath = GlassRenderer.CreateRoundedPath(ringRect, WarmTheme.RadiusControl + 2))
+                    using (GraphicsPath fPath = GlassRenderer.CreateRoundedPath(ringRect, pillRadius + 2))
                     using (Pen fPen = new Pen(WarmTheme.ApplyAlpha(WarmTheme.Orange, 0.35f), 2.5f))
                     {
                         g.DrawPath(fPen, fPath);
                     }
                 }
 
-                using (GraphicsPath path = GlassRenderer.CreateRoundedPath(boxRect, WarmTheme.RadiusControl))
+                using (GraphicsPath path = GlassRenderer.CreateRoundedPath(boxRect, pillRadius))
                 {
                     using (Brush b = new SolidBrush(bgCol)) g.FillPath(b, path);
                     using (Pen bPen = new Pen(bdrCol, 1)) g.DrawPath(bPen, path);
                 }
 
-                GlassRenderer.DrawVectorSearchIcon(g, new Rectangle(8, (boxRect.Height - 14) / 2 + 2, 14, 14), iconCol);
+                GlassRenderer.DrawVectorSearchIcon(g, new Rectangle(10, (boxRect.Height - 14) / 2 + 2, 14, 14), iconCol);
+
+                // 宽屏未聚焦且未输入内容时，在右侧绘出精致的 Ctrl+F 键帽提示
+                if (!_searchFocused && _searchWrap.Width >= 200 &&
+                    (_searchBox == null || _searchBox.Text == SearchPlaceholder || string.IsNullOrEmpty(_searchBox.Text)))
+                {
+                    Rectangle kbdRect = new Rectangle(boxRect.Right - 48, boxRect.Y + 5, 40, boxRect.Height - 10);
+                    Color kbdBg = isDark ? Color.FromArgb(26, 255, 255, 255) : Color.FromArgb(14, 0, 0, 0);
+                    using (GraphicsPath kp = GlassRenderer.CreateRoundedPath(kbdRect, 5))
+                    using (Brush kb = new SolidBrush(kbdBg))
+                    {
+                        g.FillPath(kb, kp);
+                    }
+                    using (Font kf = WarmTheme.CreateFont(7.5F, FontStyle.Regular))
+                    {
+                        TextRenderer.DrawText(g, "Ctrl+F", kf, kbdRect, iconCol,
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+                    }
+                }
             };
             _searchWrap.Click += (s, e) => _searchBox.Focus();
 
@@ -4867,12 +5886,12 @@ namespace HuahuaHelper
 
             _topBar.Controls.AddRange(new Control[]
             {
-                _picAvatar, _lblLogo,
-                _btnSidebar, _btnPin, _btnSettings, _btnWinMin, _btnWinMax, _btnWinClose,
-                _searchWrap, _btnAddPhrase
+                _picAvatar, _lblLogo, _livePill, _btnSidebar,
+                _topModeSeg, _searchWrap,
+                _btnPin, _btnSettings, _btnWinMin, _btnWinMax, _btnWinClose
             });
 
-            // 2. 分段控制切换条（文本 | 视频 + 数量）
+            // 2. 窄屏模式切换条（宽屏时自动隐藏）
             _modeBar = new ModeSwitchBar
             {
                 Dock = DockStyle.Top,
@@ -4892,11 +5911,11 @@ namespace HuahuaHelper
             _categoryBar.OnDeleteCategoryRequested += (cat) => DeleteCategory(cat);
             _categoryBar.OnAllCategoriesPopupRequested += (screenPt) => ShowCategoryPopover(screenPt);
 
-            // 4. macOS 宽屏左侧导航侧边栏
+            // 4. macOS 宽屏左侧 210px 磨砂分类侧边栏
             _sidebarPanel = new SidebarCategoryPanel
             {
                 Dock = DockStyle.Left,
-                Width = 154,
+                Width = 210,
                 Visible = false
             };
             _sidebarPanel.OnCategorySelected += (cat) => { ActiveCat = cat; RefreshCategoryViews(); RefreshList(); };
@@ -4905,7 +5924,43 @@ namespace HuahuaHelper
             _sidebarPanel.OnRenameCategoryRequested += (cat) => RenameCategoryPrompt(cat);
             _sidebarPanel.OnDeleteCategoryRequested += (cat) => DeleteCategory(cat);
 
-            // 5. 工作区列表
+            // 5. 右侧主信息流顶部 Header（当前分类名称 + 条目数量 + [+ 新建话术/视频] 主按钮）
+            _feedHeader = new ResizePassPanel
+            {
+                Dock = DockStyle.Top,
+                Height = 52,
+                BackColor = WarmTheme.LightPaperBg
+            };
+            _feedHeader.Paint += (s, e) =>
+            {
+                bool isDark = IsDarkModeActive();
+                Color lineCol = isDark ? WarmTheme.HairlineDark : WarmTheme.HairlineLight;
+                using (Pen p = new Pen(lineCol, 1))
+                {
+                    e.Graphics.DrawLine(p, 20, _feedHeader.Height - 1, _feedHeader.Width - 20, _feedHeader.Height - 1);
+                }
+            };
+            _lblFeedTitle = new Label
+            {
+                Text = "全部话术",
+                Font = WarmTheme.CreateFont(11.5F, FontStyle.Bold),
+                ForeColor = WarmTheme.LightTextPrimary,
+                BackColor = Color.Transparent,
+                Location = new Point(20, 14),
+                AutoSize = true
+            };
+            _lblFeedCount = new Label
+            {
+                Text = "共 0 条",
+                Font = WarmTheme.CreateFont(8.8F, FontStyle.Regular),
+                ForeColor = WarmTheme.LightTextMuted,
+                BackColor = Color.Transparent,
+                Location = new Point(108, 17),
+                AutoSize = true
+            };
+            _feedHeader.Controls.AddRange(new Control[] { _lblFeedTitle, _lblFeedCount, _btnAddPhrase });
+
+            // 6. 工作区列表
             _phraseList = new MiniPhraseListView
             {
                 Dock = DockStyle.Fill,
@@ -4935,13 +5990,13 @@ namespace HuahuaHelper
             };
             _phraseList.OnReorderRequested += (item, targetVisibleIndex) => ReorderPhraseItem(item, targetVisibleIndex);
 
-            // 6. 底部精致状态栏
+            // 6. 底部精致状态栏（含目标窗口状态与快捷键提示条）
             _statusBar = new ResizePassPanel
             {
                 Dock = DockStyle.Bottom,
-                Height = 24,
+                Height = 26,
                 BackColor = WarmTheme.LightSidebarBg,
-                Padding = new Padding(12, 3, 14, 2)
+                Padding = new Padding(12, 4, 16, 3)
             };
             _statusBar.Paint += (s, e) =>
             {
@@ -4968,26 +6023,45 @@ namespace HuahuaHelper
                 AutoSize = true,
                 Dock = DockStyle.Left,
                 Font = WarmTheme.CreateFont(8F, FontStyle.Regular),
-                ForeColor = WarmTheme.LightTextSecondary
+                ForeColor = WarmTheme.LightTextSecondary,
+                BackColor = Color.Transparent
             };
+            _lblShortcutHint = new Label
+            {
+                Text = "Enter 发送  ·  Shift+Enter 填入  ·  拖拽/Alt+↑↓ 排序",
+                AutoSize = true,
+                Dock = DockStyle.Right,
+                Padding = new Padding(0, 0, 12, 0),
+                Font = WarmTheme.CreateFont(7.8F, FontStyle.Regular),
+                ForeColor = WarmTheme.LightTextMuted,
+                BackColor = Color.Transparent
+            };
+            _statusBar.Controls.Add(_lblShortcutHint);
             _statusBar.Controls.Add(_lblTarget);
 
+            // Controls.Add 顺序决定 Dock 优先级（后 Add 先停靠）：TopBar & StatusBar 横跨全局 -> Left Sidebar -> FeedHeader & List 仅占右区
             this.Controls.Add(_phraseList);
+            this.Controls.Add(_feedHeader);
             this.Controls.Add(_categoryBar);
-            this.Controls.Add(_sidebarPanel);
             this.Controls.Add(_modeBar);
-            this.Controls.Add(_topBar);
+            this.Controls.Add(_sidebarPanel);
             this.Controls.Add(_statusBar);
+            this.Controls.Add(_topBar);
 
             _modeBar.OnModeChanged += (mode) => ApplyModeChange(mode);
 
             this.Load += (s, e) =>
             {
-                Win32WindowStyler.ApplyModernWindowStyle(this, IsDarkModeActive());
-                UpdateResponsiveLayout();
+                Win32WindowStyler.ApplyModernWindowStyle(this, IsDarkModeActive(), false);
+                UpdateResponsiveLayout(true);
+            };
+            this.Shown += (s, e) =>
+            {
+                UpdateResponsiveLayout(true);
             };
             this.Resize += (s, e) =>
             {
+                if (this.WindowState == FormWindowState.Minimized) return;
                 UpdateResponsiveLayout();
                 UpdateWindowChromeButtons();
             };
@@ -5060,13 +6134,15 @@ namespace HuahuaHelper
                     BackColor = Color.Transparent
                 };
 
+                string curScheme = string.IsNullOrEmpty(_data.Settings.ColorScheme) ? "orange" : _data.Settings.ColorScheme;
+                int schemeIdx = (curScheme == "pink") ? 1 : ((curScheme == "redblue") ? 2 : 0);
                 SegmentedControl segScheme = new SegmentedControl
                 {
                     Location = new Point(84, 36),
                     Size = new Size(294, 32),
-                    Items = new string[] { "暖橙纸感", "樱粉花语" },
+                    Items = new string[] { "暖橙纸感", "樱粉花语", "红蓝精雕" },
                     IsDarkTheme = isDark,
-                    SelectedIndex = (_data.Settings.ColorScheme == "pink") ? 1 : 0
+                    SelectedIndex = schemeIdx
                 };
 
                 Label lblThemeSub = new Label
@@ -5194,13 +6270,16 @@ namespace HuahuaHelper
                     BackColor = Color.Transparent
                 };
 
+                int[] fontLevelValues = new int[] { -2, -1, 0, 1, 2, 3 };
+                int initFontIdx = Array.IndexOf(fontLevelValues, _data.Settings.FontSizeLevel);
+                if (initFontIdx < 0) initFontIdx = 2; // 默认 9号
                 SegmentedControl segFont = new SegmentedControl
                 {
                     Location = new Point(14, 40),
                     Size = new Size(364, 34),
-                    Items = new string[] { "标准 9pt", "中号 11pt", "大号 13pt", "特大 15pt" },
+                    Items = new string[] { "5号", "7号", "9号", "11号", "13号", "15号" },
                     IsDarkTheme = isDark,
-                    SelectedIndex = Math.Max(0, Math.Min(3, _data.Settings.FontSizeLevel))
+                    SelectedIndex = initFontIdx
                 };
                 pnlFont.Controls.AddRange(new Control[] { lblFontTitle, segFont });
 
@@ -5497,7 +6576,9 @@ namespace HuahuaHelper
 
                 if (setDlg.ShowDialog(this) == DialogResult.OK)
                 {
-                    _data.Settings.ColorScheme = (segScheme.SelectedIndex == 1) ? "pink" : "orange";
+                    if (segScheme.SelectedIndex == 1) _data.Settings.ColorScheme = "pink";
+                    else if (segScheme.SelectedIndex == 2) _data.Settings.ColorScheme = "redblue";
+                    else _data.Settings.ColorScheme = "orange";
 
                     if (segBg.SelectedIndex == 1) _data.Settings.ThemeType = "black";
                     else if (segBg.SelectedIndex == 2) _data.Settings.ThemeType = "custom";
@@ -5505,7 +6586,8 @@ namespace HuahuaHelper
 
                     _data.Settings.CustomBgPath = tempCustomBg;
                     _data.Settings.CopyMediaToLocal = swCopyMedia.Checked;
-                    _data.Settings.FontSizeLevel = Math.Max(0, Math.Min(3, segFont.SelectedIndex));
+                    int fontSelIdx = Math.Max(0, Math.Min(fontLevelValues.Length - 1, segFont.SelectedIndex));
+                    _data.Settings.FontSizeLevel = fontLevelValues[fontSelIdx];
 
                     SaveData();
                     ApplySettings();
@@ -5518,10 +6600,12 @@ namespace HuahuaHelper
             WarmTheme.SetScheme(_data.Settings.ColorScheme);
 
             int fLevel = _data.Settings.FontSizeLevel;
-            if (fLevel == 0) _phraseList.SetFontConfig(9.5F, 40);
-            else if (fLevel == 1) _phraseList.SetFontConfig(10.8F, 45);
-            else if (fLevel == 2) _phraseList.SetFontConfig(12.5F, 50);
-            else _phraseList.SetFontConfig(14.5F, 56);
+            if (fLevel <= -2) _phraseList.SetFontConfig(5.0F, 28);
+            else if (fLevel == -1) _phraseList.SetFontConfig(7.0F, 33);
+            else if (fLevel == 0) _phraseList.SetFontConfig(9.0F, 40);
+            else if (fLevel == 1) _phraseList.SetFontConfig(11.0F, 46);
+            else if (fLevel == 2) _phraseList.SetFontConfig(13.0F, 52);
+            else _phraseList.SetFontConfig(15.0F, 58);
 
             string theme = _data.Settings.ThemeType;
             bool isDark = (theme == "black");
@@ -5537,17 +6621,38 @@ namespace HuahuaHelper
             }
 
             this.BackColor = isDark ? WarmTheme.DarkPaperBg : WarmTheme.LightPaperBg;
-            Win32WindowStyler.ApplyModernWindowStyle(this, isDark);
+            Win32WindowStyler.ApplyModernWindowStyle(this, isDark, false);
 
             Color textCol = isDark ? WarmTheme.DarkTextPrimary : WarmTheme.LightTextPrimary;
             Color secCol = isDark ? WarmTheme.DarkTextSecondary : WarmTheme.LightTextSecondary;
-            Color boxBg = isDark ? WarmTheme.DarkSecondaryBtnBg : WarmTheme.LightCardBg;
+            Color boxBg = isDark
+                ? WarmTheme.DarkSecondaryBtnBg
+                : ((this.ClientSize.Width >= 680) ? WarmTheme.LightPaperBg : WarmTheme.LightSearchBg);
 
             _topBar.IsDarkTheme = isDark;
             _topBar.Invalidate();
             _picAvatar.IsDarkTheme = isDark;
             _picAvatar.Invalidate();
             _lblLogo.ForeColor = textCol;
+            if (_livePill != null)
+            {
+                _livePill.IsDarkTheme = isDark;
+                _livePill.Invalidate();
+            }
+
+            if (_topModeSeg != null)
+            {
+                _topModeSeg.IsDarkTheme = isDark;
+                _topModeSeg.Invalidate();
+            }
+
+            if (_feedHeader != null)
+            {
+                _feedHeader.BackColor = isDark ? WarmTheme.DarkPaperBg : WarmTheme.LightPaperBg;
+                _lblFeedTitle.ForeColor = textCol;
+                _lblFeedCount.ForeColor = isDark ? WarmTheme.DarkTextMuted : WarmTheme.LightTextMuted;
+                _feedHeader.Invalidate();
+            }
 
             _searchBox.BackColor = boxBg;
             if (_searchBox.Text == SearchPlaceholder)
@@ -5567,15 +6672,19 @@ namespace HuahuaHelper
                     : textCol;
                 b.Invalidate();
             }
-            UpdatePinButtonAppearance();
+            UpdatePinButtonAppearance(true);
             UpdateWindowChromeButtons();
 
             _btnAddPhrase.IsDarkTheme = isDark;
-            _btnAddPhrase.AccentColor = WarmTheme.Orange;
+            _btnAddPhrase.AccentColor = WarmTheme.CtaAccent;
             _btnAddPhrase.Invalidate();
 
             _statusBar.BackColor = isDark ? WarmTheme.DarkSidebarBg : WarmTheme.LightSidebarBg;
             _statusBar.Invalidate();
+            if (_lblShortcutHint != null)
+            {
+                _lblShortcutHint.ForeColor = isDark ? WarmTheme.DarkTextMuted : WarmTheme.LightTextMuted;
+            }
             if (string.IsNullOrEmpty(_lastTargetTitle))
             {
                 _lblTarget.ForeColor = secCol;
@@ -5772,7 +6881,8 @@ namespace HuahuaHelper
                             WindowHeight = _data.Settings.WindowHeight,
                             WindowX = _data.Settings.WindowX,
                             WindowY = _data.Settings.WindowY,
-                            HasWindowPos = _data.Settings.HasWindowPos
+                            HasWindowPos = _data.Settings.HasWindowPos,
+                            UiLayoutVersion = _data.Settings.UiLayoutVersion
                         };
                         exportData.Categories.AddRange(_data.Categories);
                         exportData.VideoCategories.AddRange(_data.VideoCategories);
@@ -6038,6 +7148,15 @@ namespace HuahuaHelper
                         _lblTarget.ForeColor = isQianniu
                             ? (isDark ? WarmTheme.OrangeHover : WarmTheme.Orange)
                             : (isDark ? WarmTheme.DarkTextSecondary : WarmTheme.LightTextSecondary);
+                        if (_livePill != null)
+                        {
+                            int prevW = _livePill.Width;
+                            _livePill.SetTargetStatus(true, shortTitle);
+                            if (_livePill.Visible && _livePill.Width != prevW)
+                            {
+                                UpdateResponsiveLayout(true);
+                            }
+                        }
                     }
                 }
             };
@@ -6082,6 +7201,16 @@ namespace HuahuaHelper
 
             _modeBar.ItemCount = filtered.Count;
             _modeBar.Invalidate();
+            if (_lblFeedTitle != null && _lblFeedCount != null)
+            {
+                string titleStr = (catFilter == "全部")
+                    ? ((_currentMode == "video") ? "全部视频" : "全部话术")
+                    : catFilter;
+                if (hasKeyword) titleStr += " · 搜索";
+                _lblFeedTitle.Text = titleStr;
+                _lblFeedCount.Text = string.Format("共 {0} 条", filtered.Count);
+                _lblFeedCount.Location = new Point(_lblFeedTitle.Right + 8, 17);
+            }
             _phraseList.AllowReorder = !hasKeyword;
             _phraseList.UpdateData(filtered);
         }
@@ -6942,7 +8071,8 @@ namespace HuahuaHelper
             sb.AppendFormat("    \"WindowHeight\": {0},\n", data.Settings.WindowHeight);
             sb.AppendFormat("    \"WindowX\": {0},\n", data.Settings.WindowX);
             sb.AppendFormat("    \"WindowY\": {0},\n", data.Settings.WindowY);
-            sb.AppendFormat("    \"HasWindowPos\": {0}\n", data.Settings.HasWindowPos ? "true" : "false");
+            sb.AppendFormat("    \"HasWindowPos\": {0},\n", data.Settings.HasWindowPos ? "true" : "false");
+            sb.AppendFormat("    \"UiLayoutVersion\": {0}\n", data.Settings.UiLayoutVersion);
             sb.Append("  },\n");
 
             // Categories
@@ -7028,6 +8158,7 @@ namespace HuahuaHelper
                 if (TryGetInt(settingsObj, "WindowX", out iVal)) appData.Settings.WindowX = iVal;
                 if (TryGetInt(settingsObj, "WindowY", out iVal)) appData.Settings.WindowY = iVal;
                 if (TryGetBool(settingsObj, "HasWindowPos", out bVal)) appData.Settings.HasWindowPos = bVal;
+                if (TryGetInt(settingsObj, "UiLayoutVersion", out iVal)) appData.Settings.UiLayoutVersion = iVal;
             }
 
             ReadStringList(root, "Categories", appData.Categories);
